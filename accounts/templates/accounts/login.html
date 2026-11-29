@@ -1,301 +1,512 @@
-
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login | Splitly</title>
-
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <title>Log In | Splitly</title>
 
     <style>
+        @view-transition {
+            navigation: auto;
+        }
+
+        ::view-transition-old(root) {
+            animation: 250ms ease-in both page-out;
+        }
+
+        ::view-transition-new(root) {
+            animation: 420ms ease-out both page-in;
+        }
+
+        @keyframes page-out {
+            to {
+                opacity: 0;
+            }
+        }
+
+        @keyframes page-in {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
         :root {
-            --navy: #111184;
-            --blue: #2864e8;
-            --light-blue: #a9ceff;
-            --text: #131b3a;
-            --muted: #64708a;
-            --border: #dce4f3;
+            --teal: #02343F;
+            --cream: #F0EDCC;
+            --cream-light: #FFFBE7;
+            --muted: #D0DEDE;
+            --error: #FFD4CF;
+            --ease: cubic-bezier(.22, 1, .36, 1);
         }
 
         * {
             box-sizing: border-box;
         }
 
+        html,
         body {
             margin: 0;
+            min-height: 100%;
+        }
+
+        body {
             min-height: 100vh;
+            display: grid;
+            place-items: center;
             padding: 24px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-family: 'DM Sans', sans-serif;
-            color: var(--text);
-
-            background: linear-gradient(
-                to bottom,
-                #fff3e9 0%,
-                #f7f1ef 18%,
-                #e7eeff 38%,
-                #a7c9f7 58%,
-                #4286df 78%,
-                #111184 100%
-            );
-
-            background-attachment: fixed;
+            background: #10141D;
+            color: var(--cream);
+            font-family: "Segoe UI", Arial, sans-serif;
+            font-weight: 500;
+            -webkit-font-smoothing: antialiased;
         }
 
         /* MAIN CONTAINER */
 
         .auth-container {
-            width: 100%;
-            max-width: 950px;
-            min-height: 500px;
+            position: relative;
+            isolation: isolate;
+
             display: grid;
             grid-template-columns: 1fr 1fr;
-            background: white;
+            align-items: stretch;
+            gap: 65px;
+
+            width: min(1250px, 100%);
+            height: 800px;
+            padding: 52px 85px;
+
+            overflow: hidden;
             border-radius: 24px;
-            overflow: hidden;
 
-            box-shadow:
-                0 25px 65px rgba(7, 20, 90, 0.18),
-                0 8px 24px rgba(17, 17, 132, 0.08);
+            background:
+                radial-gradient(ellipse at 70% 0%,
+                    rgba(11, 105, 118, .48),
+                    transparent 55%),
+                linear-gradient(135deg,
+                    #02343F 0%,
+                    #012630 55%,
+                    #034450 100%);
+
+            box-shadow: 0 30px 80px rgba(0, 0, 0, .3);
         }
 
-        /* LEFT BRAND PANEL */
-
-        .brand-panel {
-            position: relative;
-            overflow: hidden;
-            padding: 30px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            color: white;
-
-            background: linear-gradient(
-                145deg,
-                #111184 0%,
-                #183db6 38%,
-                #2864e8 70%,
-                #a9ceff 100%
-            );
-        }
-
-        .brand-panel::before {
+        .auth-container::before {
             content: "";
             position: absolute;
-            width: 700px;
-            height: 700px;
+            z-index: -1;
+            width: 1100px;
+            height: 580px;
+            top: -365px;
+            left: 15%;
             border-radius: 50%;
-            background: rgba(5, 32, 150, 0.16);
-            top: -290px;
-            left: -330px;
+            transform: rotate(-17deg);
+            background: rgba(45, 156, 166, .12);
+            pointer-events: none;
         }
 
-        .brand-panel::after {
+        .auth-container::after {
             content: "";
             position: absolute;
-            width: 650px;
-            height: 650px;
+            z-index: -1;
+            width: 1000px;
+            height: 500px;
+            right: -200px;
+            bottom: -395px;
             border-radius: 50%;
-            border: 90px solid rgba(255,255,255,0.045);
-            bottom: -520px;
-            right: -300px;
+            transform: rotate(-19deg);
+            background: rgba(24, 135, 149, .17);
+            pointer-events: none;
         }
 
-        .logo,
-        .brand-content,
-        .brand-footer {
+        /* LEFT BRANDING */
+
+        .branding {
             position: relative;
             z-index: 1;
-        }
 
-        .logo {
-            font-size: 29px;
-            font-weight: 800;
-            letter-spacing: -1.3px;
-        }
-
-        .brand-content h1 {
-            margin: 0 0 16px;
-            font-size: clamp(30px, 3vw, 40px);
-            line-height: 1.15;
-            letter-spacing: -1.3px;
-            font-weight: 800;
-        }
-
-        .brand-content h1 span {
-            color: #bfdcff;
-        }
-
-        .brand-content p {
-            max-width: 350px;
-            font-size: 14px;
-            line-height: 1.7;
-            color: #e2ebff;
-        }
-
-        .brand-footer {
-            font-size: 11px;
-            color: #e2ebff;
-        }
-
-        /* RIGHT LOGIN PANEL */
-
-        .form-panel {
-            padding: 32px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .form-box {
+            align-self: center;
             width: 100%;
-            max-width: 350px;
+            max-width: 540px;
         }
 
-        .form-box h2 {
-            margin: 0 0 8px;
-            font-size: 27px;
+        .brand-name {
+            margin: 0;
+            font-size: clamp(62px, 6.5vw, 100px);
             font-weight: 800;
-            letter-spacing: -1px;
+            line-height: 1;
+            letter-spacing: -5px;
         }
 
-        .subtitle {
+        .tagline {
+            margin: 25px 0 24px;
+            font-size: clamp(16px, 1.6vw, 21px);
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        .illustration {
+            width: min(100%, 460px);
+            margin-top: 22px;
+        }
+
+        .illustration img {
+            display: block;
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+        }
+
+        /* RIGHT PANEL */
+
+        .auth-section {
+            position: relative;
+            z-index: 1;
+
+            display: flex;
+            flex-direction: column;
+
+            align-self: stretch;
+            justify-self: end;
+
+            width: 100%;
+            max-width: 445px;
+            min-height: 0;
+        }
+
+        /* SLIDER — SAME POSITION AS REGISTER */
+
+        .auth-switch {
+            position: relative;
+            flex-shrink: 0;
+
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+
+            width: 100%;
+            height: 52px;
+            margin-top: 62px;
+            padding: 5px;
+
+            border: 1px solid rgba(240, 237, 204, .18);
+            border-radius: 100px;
+
+            background: rgba(1, 30, 37, .28);
+            overflow: hidden;
+            isolation: isolate;
+        }
+
+        .switch-indicator {
+            position: absolute;
+            z-index: -1;
+            top: 5px;
+            bottom: 5px;
+            left: 5px;
+            width: calc((100% - 10px) / 2);
+
+            border-radius: 100px;
+            background: var(--cream);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, .16);
+
+            transform: translateX(0);
+            transition: transform 570ms var(--ease);
+            will-change: transform;
+        }
+
+        .auth-switch a {
+            position: relative;
+            z-index: 1;
+
+            display: grid;
+            place-items: center;
+
+            width: 100%;
+            height: 100%;
+            border-radius: 100px;
+
+            text-decoration: none;
             color: var(--muted);
-            font-size: 13px;
-            line-height: 1.6;
+
+            font-size: 14px;
+            font-weight: 700;
+            transition: color 350ms ease;
+        }
+
+        .auth-switch .login-tab {
+            color: var(--teal);
+        }
+
+        .auth-switch a:focus-visible {
+            outline: 2px solid white;
+            outline-offset: -3px;
+        }
+
+        /* SLIDE TO REGISTER */
+
+        body.leaving .switch-indicator {
+            transform: translateX(100%);
+        }
+
+        body.leaving .login-tab {
+            color: var(--muted);
+        }
+
+        body.leaving .register-tab {
+            color: var(--teal);
+        }
+
+        html.from-register .switch-indicator {
+            animation: arrive-login 570ms var(--ease) both;
+        }
+
+        @keyframes arrive-login {
+            from {
+                transform: translateX(100%);
+            }
+
+            to {
+                transform: translateX(0);
+            }
+        }
+
+        /* CENTERED LOGIN FORM */
+
+        .auth-content {
+            flex: 1;
+
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+
+            min-height: 0;
+            padding: 0 0 8px;
+
+            animation: content-in 470ms var(--ease) both;
+        }
+
+        body.leaving .auth-content {
+            animation: content-out 300ms ease-in both;
+        }
+
+        @keyframes content-in {
+            from {
+                opacity: 0;
+                transform: translateX(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes content-out {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+
+            to {
+                opacity: 0;
+                transform: translateX(-12px);
+            }
+        }
+
+        .form-title {
+            margin: 0 0 26px;
+            font-size: 30px;
+            font-weight: 750;
+            letter-spacing: -.7px;
+        }
+
+        /* MINIMAL INPUT FIELDS */
+
+        .form-field {
+            min-width: 0;
             margin-bottom: 26px;
         }
 
-        /* FORM FIELDS */
+        .input-wrapper {
+            position: relative;
+            min-width: 0;
+        }
 
-        .form-group {
+        .form-field input:not([type="checkbox"]),
+        .form-field select {
+            display: block;
+            width: 100%;
+            min-width: 0;
+
+            padding: 13px 3px 12px;
+
+            border: none;
+            border-bottom: 2px solid var(--cream);
+            border-radius: 0;
+
+            background: transparent;
+            box-shadow: none;
+
+            color: white;
+            font: inherit;
+            font-size: 16px;
+            font-weight: 500;
+
+            outline: none;
+            appearance: none;
+            -webkit-appearance: none;
+
+            transition: border-color 250ms ease;
+        }
+
+        .form-field input:not([type="checkbox"]):focus,
+        .form-field select:focus {
+            background: transparent;
+            box-shadow: none;
+            border-bottom-color: white;
+        }
+
+        .form-field input::placeholder {
+            color: var(--muted);
+            opacity: 1;
+            font-weight: 500;
+        }
+
+        .form-field input:-webkit-autofill,
+        .form-field input:-webkit-autofill:hover,
+        .form-field input:-webkit-autofill:focus {
+            -webkit-text-fill-color: var(--cream);
+            caret-color: var(--cream);
+            transition: background-color 9999s ease-out;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* PASSWORD TOGGLE */
+
+        .password-wrapper input {
+            padding-right: 65px !important;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 0;
+            bottom: 11px;
+
+            padding: 5px;
+            border: none;
+            background: transparent;
+
+            color: var(--cream);
+            font: inherit;
+            font-size: 12px;
+            font-weight: 700;
+
+            cursor: pointer;
+        }
+
+        /* ERRORS */
+
+        .messages {
             margin-bottom: 17px;
         }
 
-        .form-group label {
-            display: block;
-            margin-bottom: 7px;
-            font-size: 12px;
-            font-weight: 700;
-        }
-
-        .form-control {
-            width: 100%;
-            min-height: 43px;
-            border: 1px solid var(--border);
-            border-radius: 10px;
+        .message {
+            margin-bottom: 8px;
             padding: 11px 13px;
-            background: #fbfcff;
-            color: var(--text);
-            font-family: inherit;
-            font-size: 13px;
-            outline: none;
-            transition: 0.2s;
-        }
-
-        .form-control:focus {
-            border-color: var(--blue);
-            box-shadow: 0 0 0 3px rgba(40,100,232,0.10);
-            background: white;
-        }
-
-        .form-control::placeholder {
-            color: #9ba7bd;
-        }
-
-        .password-wrapper {
-            position: relative;
-        }
-
-        .password-wrapper input {
-            padding-right: 65px;
-        }
-
-        .toggle-password {
-            position: absolute;
-            right: 12px;
-            top: 50%;
-            transform: translateY(-50%);
-            border: none;
-            background: transparent;
-            color: var(--navy);
-            font-family: inherit;
+            border: 1px solid rgba(240, 237, 204, .3);
+            border-radius: 9px;
+            background: rgba(240, 237, 204, .09);
+            color: var(--cream);
             font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
+            line-height: 1.5;
+        }
+
+        .field-error {
+            margin-top: 7px;
+            color: var(--error);
+            font-size: 12px;
+            line-height: 1.5;
         }
 
         /* LOGIN BUTTON */
 
-        .submit-btn {
+        .submit-button {
+            display: block;
             width: 100%;
-            padding: 13px;
-            margin-top: 8px;
+            min-height: 60px;
+            margin-top: 12px;
+
             border: none;
-            border-radius: 10px;
-            background: var(--navy);
-            color: white;
-            font-family: inherit;
-            font-size: 13px;
-            font-weight: 700;
+            border-radius: 15px;
+
+            background: var(--cream);
+            color: var(--teal);
+
+            font: inherit;
+            font-size: 19px;
+            font-weight: 750;
             cursor: pointer;
-            transition: 0.2s;
+
+            transition:
+                background 200ms ease,
+                transform 240ms var(--ease);
         }
 
-        .submit-btn:hover {
-            background: #2929b2;
-            transform: translateY(-1px);
+        .submit-button:hover {
+            background: var(--cream-light);
+            transform: translateY(-2px);
         }
 
-        .submit-btn:focus-visible,
-        .toggle-password:focus-visible {
-            outline: 3px solid var(--light-blue);
-            outline-offset: 3px;
+        .submit-button:active {
+            transform: translateY(0);
         }
 
-        /* REGISTER LINK */
-
-        .register-link {
-            text-align: center;
-            margin-top: 24px;
+        .helper-link {
+            margin: 21px 0 0;
             color: var(--muted);
-            font-size: 12px;
+            text-align: center;
+            font-size: 13px;
         }
 
-        .register-link a {
-            color: var(--navy);
-            font-weight: 800;
+        .helper-link a {
+            color: var(--cream);
+            font-weight: 700;
             text-decoration: none;
         }
 
-        .register-link a:hover {
+        .helper-link a:hover {
             text-decoration: underline;
         }
 
-        /* MESSAGES */
-
-        .alert {
-            padding: 11px;
-            border-radius: 9px;
-            margin-bottom: 17px;
-            font-size: 12px;
-        }
-
-        .alert-success {
-            background: #e9f8ed;
-            color: #18723c;
-        }
-
-        .alert-danger,
-        .alert-error {
-            background: #fff0f1;
-            color: #a32235;
-        }
-
         /* RESPONSIVE DESIGN */
+
+        @media (max-width: 950px) {
+            .auth-container {
+                padding: 45px 40px;
+                gap: 35px;
+            }
+
+            .brand-name {
+                font-size: 72px;
+            }
+        }
 
         @media (max-width: 760px) {
             body {
@@ -303,225 +514,324 @@
             }
 
             .auth-container {
+                height: auto;
+                min-height: 0;
                 grid-template-columns: 1fr;
-                min-height: auto;
+                gap: 25px;
+                padding: 36px 30px;
+                overflow: hidden;
             }
 
-            .brand-panel {
-                min-height: 210px;
-                padding: 25px;
+            .branding,
+            .auth-section {
+                width: 100%;
+                max-width: 100%;
             }
 
-            .brand-content h1 {
-                font-size: 29px;
+            .auth-section {
+                align-self: stretch;
             }
 
-            .brand-content p {
-                font-size: 12px;
+            .auth-switch {
+                margin-top: 0;
             }
 
-            .form-panel {
-                padding: 35px 25px;
-            }
-        }
-
-        @media (max-width: 450px) {
-            body {
-                padding: 10px;
+            .auth-content {
+                padding: 35px 0 0;
             }
 
-            .brand-panel {
-                min-height: 190px;
-                padding: 22px;
+            .brand-name {
+                font-size: 63px;
+                letter-spacing: -3px;
             }
 
-            .brand-content h1 {
-                font-size: 26px;
-            }
-
-            .form-panel {
-                padding: 30px 22px;
-            }
-
-            .form-box h2 {
-                font-size: 24px;
+            .illustration {
+                width: 220px;
+                margin: 10px auto 0;
             }
         }
 
-        @media (max-height: 650px) and (min-width: 761px) {
-            body {
-                padding: 14px;
-            }
-
+        @media (max-width: 440px) {
             .auth-container {
-                min-height: 440px;
+                padding: 30px 22px;
+                border-radius: 18px;
             }
 
-            .brand-panel,
-            .form-panel {
-                padding: 24px;
+            .brand-name {
+                font-size: 54px;
             }
 
-            .brand-content h1 {
-                font-size: 32px;
+            .tagline {
+                font-size: 15px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+            }
+
+            ::view-transition-old(root),
+            ::view-transition-new(root) {
+                animation-duration: .01ms !important;
             }
         }
     </style>
+
+    <script>
+        try {
+            if (
+                sessionStorage.getItem("splitly-auth-from")
+                === "register"
+            ) {
+                document.documentElement.classList.add(
+                    "from-register"
+                );
+
+                sessionStorage.removeItem(
+                    "splitly-auth-from"
+                );
+            }
+        } catch (error) { }
+    </script>
 </head>
 
 <body>
 
     <main class="auth-container">
 
-        <!-- LEFT: BRAND PANEL -->
+        <!-- LEFT BRANDING -->
 
-        <section class="brand-panel">
+        <section class="branding">
 
-            <div class="logo">
-                Splitly.
-            </div>
+            <h1 class="brand-name">Splitly</h1>
 
-            <div class="brand-content">
-                <h1>
-                    Manage shared<br>
-                    expenses,
-                    <span>together.</span>
-                </h1>
+            <p class="tagline">
+                Split bills. Track expenses. Stay in sync.
+            </p>
 
-                <p>
-                    Split bills, track payments, and keep
-                    everyone on the same page.
-                </p>
-            </div>
-
-            <div class="brand-footer">
-                © 2026 Splitly. Split expenses. Share more.
+            <div class="illustration" aria-hidden="true">
+                <img src="{% static 'accounts/splitly_login_illustration.png' %}" alt="">
             </div>
 
         </section>
 
-        <!-- RIGHT: LOGIN FORM -->
+        <!-- RIGHT LOGIN PANEL -->
 
-        <section class="form-panel">
-            <div class="form-box">
+        <section class="auth-section">
 
-                <h2>Welcome back 👋</h2>
+            <!-- FIXED SLIDER POSITION -->
 
-                <p class="subtitle">
-                    Log in to your Splitly account to continue
-                    managing your shared expenses.
-                </p>
+            <nav class="auth-switch" aria-label="Account pages">
+
+                <span class="switch-indicator" aria-hidden="true">
+                </span>
+
+                <a href="{% url 'login' %}" class="login-tab" aria-current="page">
+                    Login
+                </a>
+
+                <a href="{% url 'register' %}" class="register-tab" data-go-register>
+                    Register
+                </a>
+
+            </nav>
+
+            <!-- CENTERED FORM -->
+
+            <div class="auth-content">
+
+                <h2 class="form-title">Welcome back</h2>
 
                 {% if messages %}
+                <div class="messages">
                     {% for message in messages %}
-                        <div class="alert alert-{{ message.tags }}">
-                            {{ message }}
-                        </div>
+                    <div class="message">
+                        {{ message }}
+                    </div>
                     {% endfor %}
+                </div>
                 {% endif %}
 
-                <form method="POST">
+                <form method="post">
                     {% csrf_token %}
 
                     {% if form.non_field_errors %}
-                        <div class="alert alert-danger">
-                            {% for error in form.non_field_errors %}
-                                {{ error }}
-                            {% endfor %}
+                    <div class="messages">
+                        {% for error in form.non_field_errors %}
+                        <div class="message">
+                            {{ error }}
                         </div>
+                        {% endfor %}
+                    </div>
                     {% endif %}
 
-                    <div class="form-group">
-                        <label for="id_username">
-                            Username
+                    {% for field in form %}
+
+                    <div class="form-field">
+
+                        <label for="{{ field.id_for_label }}" class="sr-only">
+                            {{ field.label }}
                         </label>
 
-                        <input
-                            type="text"
-                            id="id_username"
-                            name="username"
-                            class="form-control"
-                            placeholder="Enter your username"
-                            value="{{ form.username.value|default_if_none:'' }}"
-                            autocomplete="username"
-                            required
-                        >
-
-                        {% for error in form.username.errors %}
-                            <div class="alert alert-danger">
-                                {{ error }}
-                            </div>
-                        {% endfor %}
-                    </div>
-
-                    <div class="form-group">
-                        <label for="id_password">
-                            Password
-                        </label>
-
-                        <div class="password-wrapper">
-                            <input
-                                type="password"
-                                id="id_password"
-                                name="password"
-                                class="form-control"
-                                placeholder="Enter your password"
-                                autocomplete="current-password"
-                                required
-                            >
-
-                            <button
-                                type="button"
-                                class="toggle-password"
-                                onclick="togglePassword()"
-                                aria-controls="id_password"
-                                aria-label="Show password"
-                                aria-pressed="false"
-                            >
-                                Show
-                            </button>
+                        <div class="input-wrapper">
+                            {{ field }}
                         </div>
 
-                        {% for error in form.password.errors %}
-                            <div class="alert alert-danger">
-                                {{ error }}
-                            </div>
+                        {% for error in field.errors %}
+                        <div class="field-error">
+                            {{ error }}
+                        </div>
                         {% endfor %}
+
                     </div>
 
-                    <button type="submit" class="submit-btn">
-                        Log In →
+                    {% endfor %}
+
+                    <button type="submit" class="submit-button">
+                        Log in
                     </button>
+
                 </form>
 
-                <p class="register-link">
+                <p class="helper-link">
                     Don't have an account?
-                    <a href="{% url 'register' %}">
+                    <a href="{% url 'register' %}" data-go-register>
                         Create an account
                     </a>
                 </p>
 
             </div>
+
         </section>
 
     </main>
 
     <script>
-        function togglePassword() {
-            const password = document.getElementById('id_password');
-            const button = document.querySelector('.toggle-password');
+        document.addEventListener("DOMContentLoaded", function () {
 
-            const isHidden = password.type === 'password';
+            /* PLACEHOLDERS */
 
-            password.type = isHidden ? 'text' : 'password';
-            button.textContent = isHidden ? 'Hide' : 'Show';
-            button.setAttribute('aria-pressed', String(isHidden));
-            button.setAttribute(
-                'aria-label',
-                isHidden ? 'Hide password' : 'Show password'
-            );
-        }
+            const placeholders = {
+                username: "Username",
+                email: "Email address",
+                password: "Password"
+            };
+
+            document.querySelectorAll(
+                ".form-field input"
+            ).forEach(function (input) {
+
+                const label = document.querySelector(
+                    'label[for="' + input.id + '"]'
+                );
+
+                input.placeholder =
+                    placeholders[input.name] ||
+                    (label ? label.textContent.trim() : input.name);
+            });
+
+            /* PASSWORD SHOW / HIDE */
+
+            document.querySelectorAll(
+                '.form-field input[type="password"]'
+            ).forEach(function (input) {
+
+                const wrapper = input.closest(".input-wrapper");
+
+                if (!wrapper) return;
+
+                wrapper.classList.add("password-wrapper");
+
+                const button = document.createElement("button");
+
+                button.type = "button";
+                button.className = "password-toggle";
+                button.textContent = "Show";
+                button.setAttribute("aria-label", "Show password");
+                button.setAttribute("aria-pressed", "false");
+
+                wrapper.appendChild(button);
+
+                button.addEventListener("click", function () {
+
+                    const hidden = input.type === "password";
+
+                    input.type = hidden ? "text" : "password";
+                    button.textContent = hidden ? "Hide" : "Show";
+
+                    button.setAttribute(
+                        "aria-label",
+                        hidden ? "Hide password" : "Show password"
+                    );
+
+                    button.setAttribute(
+                        "aria-pressed",
+                        String(hidden)
+                    );
+
+                });
+            });
+
+            /* ANIMATED NAVIGATION TO REGISTER */
+
+            let navigating = false;
+
+            document.querySelectorAll(
+                "[data-go-register]"
+            ).forEach(function (link) {
+
+                link.addEventListener("click", function (event) {
+
+                    if (
+                        event.defaultPrevented ||
+                        event.button !== 0 ||
+                        event.ctrlKey ||
+                        event.metaKey ||
+                        event.shiftKey ||
+                        event.altKey
+                    ) {
+                        return;
+                    }
+
+                    if (navigating) {
+                        event.preventDefault();
+                        return;
+                    }
+
+                    if (window.matchMedia(
+                        "(prefers-reduced-motion: reduce)"
+                    ).matches) {
+                        return;
+                    }
+
+                    event.preventDefault();
+                    navigating = true;
+
+                    try {
+                        sessionStorage.setItem(
+                            "splitly-auth-from",
+                            "login"
+                        );
+                    } catch (error) { }
+
+                    document.body.classList.add("leaving");
+
+                    const destination = link.href;
+
+                    window.setTimeout(function () {
+                        window.location.assign(destination);
+                    }, 400);
+                });
+            });
+
+        });
     </script>
 
 </body>
+
 </html>

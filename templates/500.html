@@ -1,108 +1,261 @@
+
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>500 - Server Error | Splitly</title>
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>500 - Server Error | Splitly</title>
 
-        body {
-            margin: 0;
-            min-height: 100vh;
-            font-family: "Segoe UI", Arial, sans-serif;
-            background: linear-gradient(135deg, #f0f6ff, #dceafe);
-            color: #182d50;
-            display: flex;
-            flex-direction: column;
-        }
+  <style>
+    :root {
+      --teal: #02343F;
+      --cream: #F0EDCC;
+    }
 
-        .brand {
-            padding: 28px 7%;
-            font-size: 27px;
-            font-weight: 800;
-            color: #2563eb;
-        }
+    * {
+      box-sizing: border-box;
+    }
 
-        main {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
-        }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+    }
 
-        .card {
-            background: white;
-            border-radius: 24px;
-            padding: 55px 45px;
-            width: 100%;
-            max-width: 520px;
-            text-align: center;
-            box-shadow: 0 15px 50px rgba(37, 99, 235, .09);
-        }
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background: var(--teal);
+      color: var(--cream);
+      font-family: "Segoe UI", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
 
-        .code {
-            font-size: clamp(90px, 18vw, 140px);
-            line-height: 1;
-            font-weight: 800;
-            color: #2563eb;
-            letter-spacing: -7px;
-        }
+    .error-page {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(12px, 4vw, 65px);
+      width: 100%;
+      max-width: 1660px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: clamp(32px, 5vw, 80px);
+    }
 
-        h1 {
-            margin: 22px 0 12px;
-            font-size: 28px;
-        }
+    /* Decorative CSS waves */
 
-        p {
-            color: #71809b;
-            line-height: 1.7;
-            margin-bottom: 30px;
-        }
+    .error-page::before,
+    .error-page::after {
+      content: "";
+      position: fixed;
+      z-index: -1;
+      pointer-events: none;
+      border-radius: 50%;
+    }
 
-        .button {
-            display: inline-block;
-            padding: 14px 28px;
-            border-radius: 12px;
-            background: #2563eb;
-            color: white;
-            text-decoration: none;
-            font-weight: 600;
-        }
+    .error-page::before {
+      width: 90vw;
+      height: 62vw;
+      right: -48vw;
+      top: -48vw;
+      background: #002D34;
+      transform: rotate(-22deg);
+    }
 
-        .button:hover {
-            background: #1d4ed8;
-        }
+    .error-page::after {
+      width: 130vw;
+      height: 58vw;
+      right: -32vw;
+      bottom: -48vw;
+      background: rgba(0, 91, 98, .28);
+      transform: rotate(-18deg);
+    }
 
-        footer {
-            text-align: center;
-            color: #8b9bb3;
-            padding: 22px;
-            font-size: 13px;
-        }
-    </style>
+    .art-panel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .art-panel img {
+      display: block;
+      width: min(100%, 680px);
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 16px 24px rgba(0, 28, 33, .12));
+    }
+
+    .message-panel {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .error-code {
+      margin: 0 0 4px;
+      color: var(--cream);
+      font-size: clamp(110px, 19vw, 290px);
+      font-weight: 850;
+      line-height: .86;
+      letter-spacing: -.055em;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+
+    .message-panel h1 {
+      margin: 22px 0 18px;
+      font-size: clamp(29px, 3.6vw, 65px);
+      font-weight: 780;
+      line-height: 1.13;
+      letter-spacing: -.035em;
+    }
+
+    .message-panel p {
+      max-width: 590px;
+      margin: 0;
+      color: rgba(240, 237, 204, .94);
+      font-size: clamp(16px, 1.65vw, 24px);
+      font-weight: 400;
+      line-height: 1.55;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-height: 60px;
+      margin-top: 30px;
+      padding: 15px 27px;
+      border: 2px solid var(--cream);
+      border-radius: 100px;
+      background: var(--cream);
+      color: var(--teal);
+      font-size: clamp(15px, 1.25vw, 20px);
+      font-weight: 750;
+      text-decoration: none;
+      transition:
+        background .2s ease,
+        color .2s ease,
+        transform .2s ease;
+    }
+
+    .back-link:hover,
+    .back-link:focus-visible {
+      transform: translateY(-2px);
+      background: transparent;
+      color: var(--cream);
+    }
+
+    .back-link svg {
+      width: 21px;
+      height: 21px;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 800px) {
+      .error-page {
+        grid-template-columns: 1fr;
+        gap: 0;
+        padding: 30px 24px 58px;
+        text-align: center;
+      }
+
+      .art-panel img {
+        width: min(74vw, 440px);
+      }
+
+      .message-panel {
+        align-items: center;
+      }
+
+      .error-code {
+        font-size: clamp(104px, 28vw, 190px);
+      }
+
+      .message-panel h1 {
+        margin-top: 15px;
+      }
+
+      .back-link {
+        margin-top: 24px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .art-panel img {
+        width: min(80vw, 300px);
+      }
+
+      .error-code {
+        font-size: 105px;
+      }
+
+      .message-panel h1 {
+        font-size: 30px;
+      }
+
+      .back-link {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .back-link {
+        transition: none;
+      }
+    }
+  </style>
 </head>
 
 <body>
-    <header class="brand">Splitly.</header>
+  <main class="error-page" aria-labelledby="error-title">
 
-    <main>
-        <div class="card">
-            <div class="code">500</div>
-            <h1>Something went wrong.</h1>
-            <p>
-                We're having trouble processing your request.
-                Please try again later.
-            </p>
-            <a href="/" class="button">Back to Home</a>
-        </div>
-    </main>
+    <div class="art-panel">
+      <img
+        src="{% static 'images/splitly_404_character.png' %}"
+        alt="Sad person resting their head on a hand beside a laptop, surrounded by expense icons"
+      >
+    </div>
 
-    <footer>Splitly &copy; 2026. Share expenses with ease.</footer>
+    <section class="message-panel">
+
+      <div class="error-code" aria-label="Error 500">500</div>
+
+      <h1 id="error-title">Something went wrong</h1>
+
+      <p>
+        Sorry, we're having trouble loading this page right now.
+        Please try again in a moment.
+      </p>
+
+      <a class="back-link" href="/">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m3 10 9-7 9 7"/>
+          <path d="M5 9v12h14V9"/>
+          <path d="M9 21v-7h6v7"/>
+        </svg>
+        Back to Home
+      </a>
+
+    </section>
+  </main>
 </body>
-
 </html>
