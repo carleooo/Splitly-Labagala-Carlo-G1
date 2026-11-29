@@ -1,10 +1,18 @@
 
+from decimal import Decimal
+
 from django import forms
 
-from .models import ExpenseGroup
-from decimal import Decimal
-from .models import Expense, GroupMembership
+from .models import (
+    Expense,
+    ExpenseGroup,
+    GroupMembership,
+)
 
+
+# ========================================
+# GROUP FORM
+# ========================================
 
 class ExpenseGroupForm(forms.ModelForm):
     class Meta:
@@ -35,13 +43,18 @@ class ExpenseGroupForm(forms.ModelForm):
         return name
 
 
+# ========================================
+# ADD GROUP MEMBER FORM
+# ========================================
+
 class AddGroupMemberForm(forms.Form):
     username = forms.CharField(
         max_length=150,
+        strip=True,
         widget=forms.TextInput(attrs={
             "class": "form-control",
             "placeholder": "Enter an existing Splitly username",
-        })
+        }),
     )
 
     def clean_username(self):
@@ -54,6 +67,10 @@ class AddGroupMemberForm(forms.Form):
 
         return username
 
+
+# ========================================
+# EXPENSE FORM
+# ========================================
 
 class ExpenseForm(forms.ModelForm):
     class Meta:
@@ -91,12 +108,22 @@ class ExpenseForm(forms.ModelForm):
 
         self.fields["paid_by"].label = "Paid By"
 
+    def clean_title(self):
+        title = self.cleaned_data["title"].strip()
+
+        if not title:
+            raise forms.ValidationError(
+                "Expense title cannot be empty."
+            )
+
+        return title
+
     def clean_amount(self):
         amount = self.cleaned_data["amount"]
 
         if amount < Decimal("0.01"):
             raise forms.ValidationError(
-                "Expense amount must be greater than zero."
+                "Expense amount must be at least ₱0.01."
             )
 
         return amount
