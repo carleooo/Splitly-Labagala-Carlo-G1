@@ -47,7 +47,7 @@
             font: inherit;
         }
 
-        /* APP FRAME */
+        /* FULLSCREEN APPLICATION */
 
         .app-shell {
             display: grid;
@@ -69,9 +69,11 @@
             min-height: 0;
             padding: 29px 13px 23px;
             overflow-y: auto;
+            overflow-x: hidden;
             background: transparent;
             color: var(--cream);
             scrollbar-width: thin;
+            scrollbar-color: #39676B transparent;
         }
 
         .sidebar-brand {
@@ -117,6 +119,7 @@
             font-size: 14px;
             font-weight: 600;
             text-align: left;
+            transition: background .2s, color .2s;
         }
 
         .nav-item i {
@@ -163,7 +166,7 @@
             cursor: pointer;
         }
 
-        /* MAIN AREA */
+        /* MAIN CONTENT */
 
         .main-content {
             min-width: 0;
@@ -321,7 +324,7 @@
             font-weight: 750;
         }
 
-        /* DETAILS */
+        /* PROFILE INFORMATION */
 
         .details-grid {
             display: grid;
@@ -331,6 +334,7 @@
         }
 
         .panel {
+            min-width: 0;
             padding: 29px;
             border-radius: 24px;
         }
@@ -418,11 +422,12 @@
             color: var(--teal);
             font-size: 13px;
             font-weight: 750;
-            transition: background .2s;
+            transition: background .2s, transform .2s;
         }
 
         .account-action:hover {
             background: #FFFFFF;
+            transform: translateX(2px);
         }
 
         .account-action span {
@@ -613,6 +618,7 @@
     <div class="app-shell">
 
         <!-- SIDEBAR -->
+
         <aside class="sidebar">
 
             <a href="{% url 'dashboard' %}" class="sidebar-brand" aria-label="Splitly dashboard">
@@ -682,6 +688,7 @@
         </aside>
 
         <!-- MAIN CONTENT -->
+
         <main class="main-content">
 
             <nav class="breadcrumb" aria-label="Breadcrumb">
@@ -716,6 +723,7 @@
             {% endif %}
 
             <!-- PROFILE HERO -->
+
             <section class="profile-hero">
 
                 <div class="profile-avatar" aria-hidden="true">
@@ -743,6 +751,7 @@
             </section>
 
             <!-- PROFILE DETAILS -->
+
             <div class="details-grid">
 
                 <section class="panel details-panel">
@@ -808,6 +817,8 @@
 
                 </section>
 
+                <!-- ACCOUNT SETTINGS -->
+
                 <aside class="panel account-panel">
 
                     <h2 class="panel-heading">
@@ -816,8 +827,8 @@
                     </h2>
 
                     <p class="account-copy">
-                        Keep your profile information up to date
-                        so it's easy for other members to recognize you.
+                        Manage your personal details and keep your
+                        Splitly account secure.
                     </p>
 
                     <div class="detail-field">
@@ -830,6 +841,8 @@
                         </p>
                     </div>
 
+                    <!-- EDIT PROFILE -->
+
                     <a href="{% url 'edit_profile' %}" class="account-action">
                         <span>
                             <i class="bi bi-pencil-square"></i>
@@ -837,6 +850,18 @@
                         </span>
                         <i class="bi bi-chevron-right"></i>
                     </a>
+
+                    <!-- CHANGE PASSWORD - NEW -->
+
+                    <a href="{% url 'change_password' %}" class="account-action">
+                        <span>
+                            <i class="bi bi-shield-lock"></i>
+                            Change Password
+                        </span>
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+
+                    <!-- BACK TO DASHBOARD -->
 
                     <a href="{% url 'dashboard' %}" class="account-action">
                         <span>
