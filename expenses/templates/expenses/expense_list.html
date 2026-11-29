@@ -1,216 +1,1107 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Expenses | Splitly</title>
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <style>
+        :root {
+            --teal: #02343F;
+            --teal-light: #0D6467;
+            --cream: #F0EDCC;
+            --mint: #DDF1EA;
+            --text: #102226;
+            --muted: #697C82;
+            --ease: cubic-bezier(.22, 1, .36, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
         body {
-            background: #f3f6ff;
-            color: #131b3a;
-            font-family: Arial, sans-serif;
+            width: 100%;
+            height: 100%;
+            margin: 0;
         }
 
-        .navbar {
-            background: #111184;
+        body {
+            overflow: hidden;
+            background: var(--teal);
+            color: var(--text);
+            font-family: "Segoe UI", Arial, sans-serif;
+            font-weight: 500;
+            -webkit-font-smoothing: antialiased;
         }
 
-        .page-container {
-            max-width: 1050px;
-            margin: 40px auto;
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button {
+            font: inherit;
+        }
+
+        /* FULLSCREEN FRAME */
+
+        .app-shell {
+            display: grid;
+            grid-template-columns: 230px minmax(0, 1fr);
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            padding: 8px;
+            overflow: hidden;
+            background: var(--teal);
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            min-height: 0;
+            padding: 29px 13px 23px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            background: transparent;
+            color: var(--cream);
+            scrollbar-width: thin;
+            scrollbar-color: #39676B transparent;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+            margin-bottom: 55px;
+            padding: 0 10px;
+            color: var(--cream);
+            font-size: 27px;
+            font-weight: 800;
+            letter-spacing: -1.3px;
+            white-space: nowrap;
+        }
+
+        .brand-symbol {
+            display: grid;
+            place-items: center;
+            width: 39px;
+            height: 39px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            background: var(--cream);
+            color: var(--teal);
+            font-size: 22px;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            width: 100%;
+            min-height: 49px;
+            padding: 12px 14px;
+            border: none;
+            border-radius: 13px;
+            background: transparent;
+            color: #D3E6E1;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: left;
+            transition: background .2s, color .2s;
+        }
+
+        .nav-item i {
+            width: 22px;
+            flex-shrink: 0;
+            font-size: 19px;
+            text-align: center;
+        }
+
+        a.nav-item:hover,
+        button.nav-item:hover {
+            background: rgba(240, 237, 204, .12);
+            color: #FFFFFF;
+        }
+
+        .nav-item.active {
+            background: rgba(167, 222, 208, .28);
+            color: #FFFFFF;
+            font-weight: 750;
+        }
+
+        .nav-item.unavailable {
+            color: #88A9A7;
+            cursor: default;
+        }
+
+        .sidebar-divider {
+            height: 1px;
+            flex-shrink: 0;
+            margin: 23px 13px;
+            background: rgba(240, 237, 204, .22);
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+        }
+
+        .sidebar-bottom form {
+            margin: 0;
+        }
+
+        .sidebar-logout {
+            cursor: pointer;
+        }
+
+        /* MAIN CONTENT */
+
+        .main-content {
+            width: 100%;
+            height: 100%;
+            min-width: 0;
+            min-height: 0;
+            padding: 42px 43px 54px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            overscroll-behavior: contain;
+            border-radius: 29px;
+            background: #FFFFFF;
+            scrollbar-width: thin;
+            scrollbar-color: #B9D3CD transparent;
+        }
+
+        /* BREADCRUMBS */
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 26px;
+            color: #6E8481;
+            font-size: 13px;
+            font-weight: 650;
+        }
+
+        .breadcrumb a:hover {
+            color: var(--teal);
+            text-decoration: underline;
+        }
+
+        .breadcrumb i {
+            font-size: 11px;
+        }
+
+        .breadcrumb-current {
+            color: var(--teal);
+        }
+
+        /* PAGE HEADER */
+
+        .page-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .page-kicker {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 0 10px;
+            color: #5B8178;
+            font-size: 12px;
+            font-weight: 750;
+            letter-spacing: 1.3px;
+            text-transform: uppercase;
+        }
+
+        .page-heading h1 {
+            margin: 0 0 9px;
+            font-size: clamp(29px, 3vw, 41px);
+            font-weight: 800;
+            letter-spacing: -1.4px;
+            overflow-wrap: anywhere;
+        }
+
+        .page-heading p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* BUTTONS */
+
+        .btn-primary,
+        .btn-secondary,
+        .btn-danger {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            min-height: 44px;
+            padding: 11px 18px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: background .2s, transform .2s var(--ease);
+        }
+
+        .btn-primary {
+            border: 1px solid var(--teal);
+            background: var(--teal);
+            color: #FFFFFF;
+        }
+
+        .btn-primary:hover {
+            background: var(--teal-light);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            border: 1.5px solid #AECAC0;
+            background: rgba(255, 255, 255, .65);
+            color: var(--teal);
+        }
+
+        .btn-secondary:hover {
+            background: #FFFFFF;
+        }
+
+        .btn-danger {
+            border: 1px solid #E6B5AE;
+            background: #FFF7F5;
+            color: #9C4A42;
+        }
+
+        .btn-danger:hover {
+            background: #FBE5E0;
+        }
+
+        /* INTRO STRIP */
+
+        .intro-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 25px;
+            min-height: 155px;
+            padding: 28px 31px;
+            margin-bottom: 27px;
+            overflow: hidden;
+            border-radius: 24px;
+            background: linear-gradient(130deg, #E2F5EF, #C7E9DE);
+        }
+
+        .intro-icon {
+            display: grid;
+            place-items: center;
+            width: 54px;
+            height: 54px;
+            margin-bottom: 12px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, .72);
+            color: var(--teal);
+            font-size: 25px;
+        }
+
+        .intro-card h2 {
+            margin: 0 0 7px;
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--teal);
+        }
+
+        .intro-card p {
+            margin: 0;
+            color: #4E7870;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .intro-card .btn-secondary {
+            flex-shrink: 0;
+        }
+
+        /* SECTION HEADING */
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .section-heading h2 {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin: 0;
+            color: var(--teal);
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .section-heading span {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        /* EXPENSE CARDS */
+
+        .expenses-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-items: start;
+            gap: 20px;
         }
 
         .expense-card {
-            background: white;
-            border: 1px solid #e3e9f7;
-            border-radius: 18px;
-            padding: 24px;
-            margin-bottom: 20px;
-            box-shadow: 0 8px 25px rgba(17, 17, 132, 0.05);
+            min-width: 0;
+            padding: 26px;
+            border-radius: 23px;
+            background: linear-gradient(145deg, #F2F9F6, #E4F3EC);
+            border: 1px solid rgba(2, 52, 63, .04);
         }
 
-        .btn-blue {
-            background: #111184;
-            border-color: #111184;
-            color: white;
-            border-radius: 10px;
+        .expense-card:nth-child(4n + 2),
+        .expense-card:nth-child(4n + 3) {
+            background: linear-gradient(145deg, #FFF9EA, #F7EFD8);
         }
 
-        .btn-blue:hover {
-            background: #2864e8;
-            border-color: #2864e8;
-            color: white;
+        .expense-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 17px;
+            margin-bottom: 18px;
         }
 
-        .amount {
-            color: #111184;
-            font-size: 26px;
+        .expense-title-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+            min-width: 0;
+        }
+
+        .expense-icon {
+            display: grid;
+            place-items: center;
+            width: 46px;
+            height: 46px;
+            flex-shrink: 0;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, .78);
+            color: var(--teal);
+            font-size: 21px;
+        }
+
+        .expense-title {
+            margin: 1px 0 7px;
+            color: var(--teal);
+            font-size: 18px;
             font-weight: 800;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+        }
+
+        .expense-date {
+            color: #738983;
+            font-size: 12px;
+        }
+
+        .expense-amount {
+            flex-shrink: 0;
+            text-align: right;
+        }
+
+        .expense-amount strong {
+            display: block;
+            color: var(--teal);
+            font-size: clamp(20px, 2vw, 25px);
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .split-tag {
+            display: inline-block;
+            margin-top: 9px;
+            padding: 6px 10px;
+            border-radius: 100px;
+            background: rgba(255, 255, 255, .75);
+            color: #4C7569;
+            font-size: 10px;
+            font-weight: 750;
+        }
+
+        .expense-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 22px;
+            padding: 17px 0;
+            border-top: 1px solid rgba(2, 52, 63, .1);
+            border-bottom: 1px solid rgba(2, 52, 63, .1);
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #5C7975;
+            font-size: 12px;
+        }
+
+        .meta-item i {
+            color: var(--teal);
+            font-size: 15px;
+        }
+
+        .meta-item strong {
+            color: var(--teal);
+        }
+
+        /* SHARES */
+
+        .shares-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 19px 0 12px;
+            color: var(--teal);
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .shares-title i {
+            font-size: 16px;
+        }
+
+        .share-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
         }
 
         .share-row {
             display: flex;
+            align-items: center;
             justify-content: space-between;
             gap: 12px;
-            padding: 10px 0;
-            border-bottom: 1px solid #edf0f7;
+            padding: 11px 14px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, .7);
         }
 
-        .share-row:last-child {
-            border-bottom: none;
+        .share-person {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+            color: #395F58;
+            font-size: 13px;
+            font-weight: 650;
+            overflow-wrap: anywhere;
         }
+
+        .share-avatar {
+            display: grid;
+            place-items: center;
+            width: 28px;
+            height: 28px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: #D9EBE3;
+            color: var(--teal);
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .share-amount {
+            color: var(--teal);
+            font-size: 13px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .missing-shares {
+            color: #955148;
+            font-size: 12px;
+        }
+
+        .expense-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 23px;
+        }
+
+        .expense-actions form {
+            margin: 0;
+        }
+
+        /* EMPTY STATE */
 
         .empty-state {
-            background: white;
-            padding: 50px 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 340px;
+            padding: 40px 22px;
+            border-radius: 24px;
+            background: linear-gradient(135deg, #E8F6F0, #FAF3DD);
             text-align: center;
-            border-radius: 18px;
+        }
+
+        .empty-icon {
+            display: grid;
+            place-items: center;
+            width: 84px;
+            height: 84px;
+            margin-bottom: 19px;
+            border-radius: 23px;
+            background: rgba(255, 255, 255, .75);
+            color: var(--teal);
+            font-size: 35px;
+        }
+
+        .empty-state h2 {
+            margin: 0 0 9px;
+            color: var(--teal);
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .empty-state p {
+            max-width: 390px;
+            margin: 0 0 24px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        /* MESSAGES */
+
+        .message {
+            margin-bottom: 20px;
+            padding: 13px 16px;
+            border: 1px solid #C9E1D9;
+            border-radius: 12px;
+            background: #EBF6F0;
+            color: #24574C;
+            font-size: 13px;
+        }
+
+        .message.error {
+            border-color: #EBC9C2;
+            background: #FFF0ED;
+            color: #934B3C;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1350px) {
+            .app-shell {
+                grid-template-columns: 215px minmax(0, 1fr);
+            }
+
+            .main-content {
+                padding: 35px 30px 48px;
+            }
+        }
+
+        @media (max-width: 1100px) {
+            .app-shell {
+                grid-template-columns: 76px minmax(0, 1fr);
+            }
+
+            .sidebar {
+                align-items: center;
+                padding: 24px 8px;
+            }
+
+            .sidebar-brand {
+                padding: 0;
+            }
+
+            .brand-text {
+                display: none;
+            }
+
+            .sidebar-nav {
+                width: 100%;
+            }
+
+            .nav-item {
+                justify-content: center;
+                gap: 0;
+                padding: 12px;
+            }
+
+            .nav-item span {
+                display: none;
+            }
+
+            .sidebar-divider {
+                width: 75%;
+            }
+
+            .expenses-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .app-shell {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto minmax(0, 1fr);
+                padding: 5px;
+            }
+
+            .sidebar {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                min-height: 65px;
+                height: auto;
+                padding: 12px;
+                gap: 10px;
+                overflow: visible;
+            }
+
+            .sidebar-brand {
+                margin: 0;
+                font-size: 23px;
+            }
+
+            .brand-text {
+                display: inline;
+            }
+
+            .brand-symbol {
+                width: 33px;
+                height: 33px;
+                font-size: 19px;
+            }
+
+            .sidebar-nav {
+                flex-direction: row;
+                justify-content: flex-end;
+                width: auto;
+                gap: 3px;
+            }
+
+            .nav-item {
+                min-height: 42px;
+                padding: 10px;
+            }
+
+            .sidebar-divider,
+            .sidebar-bottom {
+                display: none;
+            }
+
+            .main-content {
+                padding: 26px 20px 40px;
+                border-radius: 24px;
+            }
+
+            .page-heading {
+                align-items: flex-start;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .page-heading {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .page-heading .btn-primary {
+                align-self: flex-start;
+            }
+
+            .intro-card {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .expense-card {
+                padding: 20px;
+            }
+
+            .expense-top {
+                flex-direction: column;
+            }
+
+            .expense-amount {
+                text-align: left;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .brand-text {
+                display: none;
+            }
+
+            .main-content {
+                padding: 24px 15px 35px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                transition: none !important;
+            }
         }
     </style>
 </head>
+
 <body>
 
-<nav class="navbar navbar-dark">
-    <div class="container">
-        <a class="navbar-brand fw-bold" href="{% url 'dashboard' %}">
-            Splitly.
-        </a>
+    <div class="app-shell">
 
-        <a href="{% url 'expenses:group_detail' group.pk %}"
-           class="btn btn-outline-light btn-sm">
-            Back to Group
-        </a>
-    </div>
-</nav>
+        <!-- SIDEBAR -->
 
-<main class="container page-container">
+        <aside class="sidebar">
 
-    {% for message in messages %}
-        <div class="alert alert-{{ message.tags }}">
-            {{ message }}
-        </div>
-    {% endfor %}
+            <a href="{% url 'dashboard' %}" class="sidebar-brand" aria-label="Splitly dashboard">
 
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <div>
-            <h2 class="fw-bold mb-1">
-                {{ group.name }} — Expenses
-            </h2>
+                <span class="brand-symbol">
+                    <i class="bi bi-layers-half"></i>
+                </span>
+                <span class="brand-text">Splitly</span>
+            </a>
 
-            <p class="text-muted mb-0">
-                Track payments and see how expenses are shared.
-            </p>
-        </div>
+            <nav class="sidebar-nav" aria-label="Main navigation">
 
-        <a href="{% url 'expenses:expense_create' group.pk %}"
-           class="btn btn-blue px-4 py-2">
-            + Add Expense
-        </a>
-    </div>
+                <a href="{% url 'dashboard' %}" class="nav-item" title="Overview">
+                    <i class="bi bi-grid-fill"></i>
+                    <span>Overview</span>
+                </a>
 
-    {% for expense in expenses %}
+                <a href="{% url 'expenses:group_list' %}" class="nav-item" title="Groups">
+                    <i class="bi bi-people"></i>
+                    <span>Groups</span>
+                </a>
 
-        <div class="expense-card">
+                <a href="{% url 'expenses:group_list' %}" class="nav-item active" aria-current="page" title="Expenses">
+                    <i class="bi bi-receipt"></i>
+                    <span>Expenses</span>
+                </a>
 
-            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                <span class="nav-item unavailable" title="Balances - Coming Soon" aria-disabled="true">
+                    <i class="bi bi-bar-chart-fill"></i>
+                    <span>Balances</span>
+                </span>
+
+                <span class="nav-item unavailable" title="Settlements - Coming Soon" aria-disabled="true">
+                    <i class="bi bi-arrow-left-right"></i>
+                    <span>Settlements</span>
+                </span>
+
+            </nav>
+
+            <div class="sidebar-divider"></div>
+
+            <nav class="sidebar-nav" aria-label="Account navigation">
+
+                <a href="{% url 'profile' %}" class="nav-item" title="Profile and settings">
+                    <i class="bi bi-gear"></i>
+                    <span>Settings</span>
+                </a>
+
+                <span class="nav-item unavailable" title="Help - Coming Soon" aria-disabled="true">
+                    <i class="bi bi-question-circle"></i>
+                    <span>Help</span>
+                </span>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="sidebar-divider"></div>
+
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="nav-item sidebar-logout" title="Log out">
+                        <i class="bi bi-box-arrow-left"></i>
+                        <span>Log out</span>
+                    </button>
+                </form>
+            </div>
+
+        </aside>
+
+        <!-- MAIN EXPENSES PAGE -->
+
+        <main class="main-content">
+
+            <!-- BREADCRUMBS -->
+
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+                <a href="{% url 'dashboard' %}">Overview</a>
+                <i class="bi bi-chevron-right"></i>
+
+                <a href="{% url 'expenses:group_list' %}">
+                    My Groups
+                </a>
+
+                <i class="bi bi-chevron-right"></i>
+
+                <a href="{% url 'expenses:group_detail' group.pk %}">
+                    {{ group.name }}
+                </a>
+
+                <i class="bi bi-chevron-right"></i>
+                <span class="breadcrumb-current">Expenses</span>
+            </nav>
+
+            <!-- HEADING -->
+
+            <header class="page-heading">
 
                 <div>
-                    <h4 class="fw-bold mb-2">
-                        {{ expense.title }}
+                    <p class="page-kicker">
+                        <i class="bi bi-receipt"></i>
+                        Shared Spending
+                    </p>
+
+                    <h1>Expenses</h1>
+
+                    <p>
+                        View and manage expenses for {{ group.name }}.
+                    </p>
+                </div>
+
+                <a href="{% url 'expenses:expense_create' group.pk %}" class="btn-primary">
+                    <i class="bi bi-plus-lg"></i>
+                    Add Expense
+                </a>
+
+            </header>
+
+            <!-- MESSAGES -->
+
+            {% if messages %}
+            {% for message in messages %}
+            <div class="message{% if 'error' in message.tags %} error{% endif %}" role="status">
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            <!-- GROUP SUMMARY -->
+
+            <section class="intro-card">
+                <div>
+                    <div class="intro-icon">
+                        <i class="bi bi-wallet2"></i>
+                    </div>
+
+                    <h2>{{ group.name }}</h2>
+
+                    <p>
+                        Every expense and its equal split, together in one place.
+                    </p>
+                </div>
+
+                <a href="{% url 'expenses:group_detail' group.pk %}" class="btn-secondary">
+                    <i class="bi bi-arrow-left"></i>
+                    Back to Group
+                </a>
+            </section>
+
+            <!-- EXPENSE LIST -->
+
+            {% if expenses %}
+
+            <div class="section-heading">
+                <h2>
+                    <i class="bi bi-list-ul"></i>
+                    Recorded Expenses
+                </h2>
+
+                <span>Amounts in Philippine pesos (₱)</span>
+            </div>
+
+            <div class="expenses-grid">
+
+                {% for expense in expenses %}
+
+                <article class="expense-card">
+
+                    <div class="expense-top">
+
+                        <div class="expense-title-group">
+                            <div class="expense-icon">
+                                <i class="bi bi-receipt-cutoff"></i>
+                            </div>
+
+                            <div>
+                                <h3 class="expense-title">
+                                    {{ expense.title }}
+                                </h3>
+
+                                <span class="expense-date">
+                                    {{ expense.created_at|date:"M d, Y" }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="expense-amount">
+                            <strong>
+                                ₱{{ expense.amount|floatformat:2 }}
+                            </strong>
+
+                            <span class="split-tag">
+                                Equal Split
+                            </span>
+                        </div>
+
+                    </div>
+
+                    <!-- PAYER AND CREATOR -->
+
+                    <div class="expense-meta">
+
+                        <div class="meta-item">
+                            <i class="bi bi-credit-card"></i>
+                            Paid by
+                            <strong>{{ expense.paid_by.username }}</strong>
+                        </div>
+
+                        <div class="meta-item">
+                            <i class="bi bi-person"></i>
+                            Recorded by
+                            <strong>{{ expense.created_by.username }}</strong>
+                        </div>
+
+                    </div>
+
+                    <!-- MEMBER SHARES -->
+
+                    <h4 class="shares-title">
+                        <i class="bi bi-people"></i>
+                        Member Shares
                     </h4>
 
-                    <p class="text-muted small mb-1">
-                        Paid by:
-                        <strong>{{ expense.paid_by.username }}</strong>
-                    </p>
+                    <div class="share-list">
 
-                    <p class="text-muted small mb-1">
-                        Recorded by:
-                        {{ expense.created_by.username }}
-                    </p>
+                        {% for share in expense.shares.all %}
 
-                    <p class="text-muted small">
-                        {{ expense.created_at|date:"M d, Y" }}
-                    </p>
-                </div>
+                        <div class="share-row">
 
-                <div class="text-md-end">
-                    <div class="amount">
-                        ₱{{ expense.amount|floatformat:2 }}
+                            <span class="share-person">
+
+                                <span class="share-avatar">
+                                    {{ share.user.username|slice:":1" }}
+                                </span>
+
+                                {{ share.user.username }}
+
+                            </span>
+
+                            <strong class="share-amount">
+                                ₱{{ share.amount_owed|floatformat:2 }}
+                            </strong>
+
+                        </div>
+
+                        {% empty %}
+
+                        <p class="missing-shares">
+                            No expense shares found.
+                        </p>
+
+                        {% endfor %}
+
                     </div>
-                    <span class="badge bg-primary">
-                        Equal Split
-                    </span>
-                </div>
+
+                    <!-- OWNER ACTIONS -->
+
+                    {% if expense.created_by_id == request.user.pk %}
+
+                    <div class="expense-actions">
+
+                        <a href="{% url 'expenses:expense_edit' group.pk expense.pk %}" class="btn-secondary">
+                            <i class="bi bi-pencil-square"></i>
+                            Edit Expense
+                        </a>
+
+                        <form method="post" action="{% url 'expenses:expense_delete' group.pk expense.pk %}"
+                            onsubmit="return confirm('Delete this expense permanently?');">
+                            {% csrf_token %}
+
+                            <button type="submit" class="btn-danger">
+                                <i class="bi bi-trash3"></i>
+                                Delete
+                            </button>
+                        </form>
+
+                    </div>
+
+                    {% endif %}
+
+                </article>
+
+                {% endfor %}
 
             </div>
 
-            <hr>
+            {% else %}
 
-            <h6 class="fw-bold mb-3">Member Shares</h6>
+            <!-- EMPTY STATE -->
 
-            {% for share in expense.shares.all %}
-                <div class="share-row">
-                    <span>{{ share.user.username }}</span>
-                    <strong>
-                        ₱{{ share.amount_owed|floatformat:2 }}
-                    </strong>
+            <section class="empty-state">
+
+                <div class="empty-icon">
+                    <i class="bi bi-receipt"></i>
                 </div>
-            {% empty %}
-                <p class="text-danger small">
-                    No expense shares found.
+
+                <h2>No expenses recorded yet</h2>
+
+                <p>
+                    Add your first shared expense to calculate
+                    how much each member owes.
                 </p>
-            {% endfor %}
 
-            {% if expense.created_by_id == request.user.pk %}
-                <div class="d-flex flex-wrap gap-2 mt-4">
+                <a href="{% url 'expenses:expense_create' group.pk %}" class="btn-primary">
+                    <i class="bi bi-plus-lg"></i>
+                    Add First Expense
+                </a>
 
-                    <a href="{% url 'expenses:expense_edit' group.pk expense.pk %}"
-                       class="btn btn-outline-primary btn-sm">
-                        Edit Expense
-                    </a>
+            </section>
 
-                    <form method="POST"
-                          action="{% url 'expenses:expense_delete' group.pk expense.pk %}"
-                          onsubmit="return confirm('Delete this expense permanently?');">
-
-                        {% csrf_token %}
-
-                        <button type="submit"
-                                class="btn btn-outline-danger btn-sm">
-                            Delete Expense
-                        </button>
-                    </form>
-
-                </div>
             {% endif %}
 
-        </div>
+        </main>
 
-    {% empty %}
-
-        <div class="empty-state shadow-sm">
-            <h4 class="fw-bold">No expenses recorded yet</h4>
-
-            <p class="text-muted">
-                Add your first shared expense to calculate
-                how much each group member owes.
-            </p>
-
-            <a href="{% url 'expenses:expense_create' group.pk %}"
-               class="btn btn-blue px-4">
-                Add First Expense
-            </a>
-        </div>
-
-    {% endfor %}
-
-</main>
+    </div>
 
 </body>
+
 </html>
