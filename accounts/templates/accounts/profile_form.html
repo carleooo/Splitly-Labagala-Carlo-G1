@@ -1,0 +1,44 @@
+{% extends "accounts/profile_base.html" %}
+
+{% block profile_breadcrumb %}
+    <a href="{% url 'profile' %}">My Profile</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{% block form_location %}{% endblock %}</span>
+{% endblock %}
+
+{% block profile_content %}
+    <header class="profile-page-heading">
+        <div>
+            <h1>{% block form_title %}{% endblock %}</h1>
+            <p>{% block form_description %}{% endblock %}</p>
+        </div>
+    </header>
+
+    <section class="profile-panel profile-form-panel" aria-labelledby="profile-form-heading">
+        <h2 id="profile-form-heading">{% block form_heading %}{% endblock %}</h2>
+        <form class="profile-form" method="post">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% for field in form.visible_fields %}
+                <div class="profile-field">
+                    <div class="profile-field-heading">
+                        {{ field.label_tag }}
+                        {% if field.field.required %}<span aria-hidden="true">Required</span>{% endif %}
+                    </div>
+                    {{ field }}
+                    {% block field_help %}
+                        {% if field.help_text %}
+                            <div class="profile-help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>
+                        {% endif %}
+                    {% endblock %}
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+            {% block form_support %}{% endblock %}
+            <div class="profile-actions">
+                <button class="profile-button profile-button-primary" type="submit">{% block submit_label %}{% endblock %}</button>
+                <a class="profile-button profile-button-secondary" href="{% url 'profile' %}">Cancel</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}

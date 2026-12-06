@@ -1,0 +1,22 @@
+{% extends "app_shell.html" %}
+{% load static %}
+
+{% block page_styles %}<link rel="stylesheet" href="{% static 'accounts/profile.css' %}">{% endblock %}
+{% block main_class %}profile-page{% endblock %}
+{% block profile_current %} aria-current="page"{% endblock %}
+
+{% block messages %}
+    {% for message in messages %}
+        <p class="notice {{ message.tags }}" role="status">{{ message }}</p>
+    {% endfor %}
+{% endblock %}
+
+{% block content %}
+    <nav class="profile-breadcrumb" aria-label="Breadcrumb">
+        <a href="{% url 'dashboard' %}">Dashboard</a>
+        <span aria-hidden="true">/</span>
+        {% block profile_breadcrumb %}<span aria-current="page">My Profile</span>{% endblock %}
+    </nav>
+
+    {% block profile_content %}{% endblock %}
+{% endblock %}

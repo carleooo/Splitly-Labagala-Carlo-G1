@@ -37,7 +37,7 @@
                             <option value="dark">Dark theme</option>
                         </select>
                     </label>
-                    <a class="profile" href="{% url 'profile' %}" aria-label="Profile and settings">
+                    <a class="profile" href="{% url 'profile' %}" aria-label="Profile and settings"{% block profile_current %}{% endblock %}>
                         <span class="avatar" aria-hidden="true">{{ request.user.username|first|upper }}</span>
                         <span>Profile</span>
                     </a>
