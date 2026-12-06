@@ -99,23 +99,21 @@ python -m pip install -r requirements.txt
 
 ### 5. Configure environment variables
 
-Create a `.env` file in the project root.
+Place your own or your professor-provided `.env` in the project root. Use [.env.example](.env.example) as a reference. Choose one PostgreSQL format: `DATABASE_URL` (percent-encode special characters in credentials) or `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and `DB_HOST`. The PostgreSQL port defaults to 5432 and TLS is required by default. For separate local fields, `DB_SSLMODE=disable` is available for a disposable server without TLS. For URLs, put `sslmode` in the URL query.
+
+Existing process variables override the file, including across aliases. Within the same source, `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS`, and `DJANGO_CSRF_TRUSTED_ORIGINS` take precedence over `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, and `CSRF_TRUSTED_ORIGINS`. A process-level URL or connection field selects the PostgreSQL format before any file-level format. Within a source, a nonblank URL wins, and invalid PostgreSQL settings or connection failures surface as errors.
+
+For standalone SQLite evaluation, use this local configuration with a key you generate yourself:
 
 ```env
-DJANGO_SECRET_KEY=your_secret_key
-DJANGO_DEBUG=False
-DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost
-
-DB_NAME=postgres
-DB_USER=your_supabase_pooler_username
-DB_PASSWORD=your_database_password
-DB_HOST=your_supabase_pooler_host
-DB_PORT=5432
+DJANGO_ENV=local
+DJANGO_SECRET_KEY=replace-with-your-own-local-key
+DJANGO_USE_SQLITE=1
 ```
 
-Replace the example values with your own Supabase database credentials.
+SQLite is also selected in local mode when no database configuration is supplied. Both paths use the Git-ignored `db.sqlite3` in the project root and create an independent database when you apply migrations. A configured PostgreSQL connection failure never triggers a fallback. To return to PostgreSQL, remove `DJANGO_USE_SQLITE` or set it to `0`. A process value of `DJANGO_USE_SQLITE=0` overrides a file value of `1`.
 
-**Security reminder:** Do not commit `.env` or share actual database credentials and secret keys in the repository.
+On Render or with `DJANGO_ENV=production`, Splitly requires hosted PostgreSQL with TLS, a nonblank secret key, `DEBUG=False`, exact deployment hostnames, and HTTPS CSRF trusted origins. SQLite is only for local development and evaluation. Keep `.env` and credentials out of version control.
 
 ### 6. Apply database migrations
 
