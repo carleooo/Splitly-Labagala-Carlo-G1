@@ -56,11 +56,7 @@
         }
 
         body {
-            min-height: 100vh;
-            display: grid;
-            place-items: center;
-            padding: 24px;
-            background: #10141D;
+            background: var(--teal);
             color: var(--cream);
             font-family: "Segoe UI", Arial, sans-serif;
             font-weight: 500;
@@ -74,16 +70,17 @@
             isolation: isolate;
 
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: minmax(0, 400px) minmax(0, 360px);
+            justify-content: center;
             align-items: stretch;
-            gap: 65px;
+            gap: calc(clamp(56px, 9.5vw, 148px) + clamp(0px, 20vw - 240px, 64px));
 
-            width: min(1250px, 100%);
-            height: 800px;
-            padding: 52px 85px;
+            min-height: 100vh;
+            min-height: 100dvh;
+            padding: clamp(24px, 5vh, 52px) 85px;
 
             overflow: hidden;
-            border-radius: 24px;
+            overflow: clip;
 
             background:
                 radial-gradient(ellipse at 70% 0%,
@@ -93,8 +90,6 @@
                     #02343F 0%,
                     #012630 55%,
                     #034450 100%);
-
-            box-shadow: 0 30px 80px rgba(0, 0, 0, .3);
         }
 
         .auth-container::before {
@@ -103,10 +98,11 @@
             z-index: -1;
             width: 1100px;
             height: 580px;
-            top: -365px;
+            top: -335px;
             left: 15%;
             border-radius: 50%;
             transform: rotate(-17deg);
+            animation: drift-upper 22s ease-in-out infinite;
             background: rgba(45, 156, 166, .12);
             pointer-events: none;
         }
@@ -118,11 +114,24 @@
             width: 1000px;
             height: 500px;
             right: -200px;
-            bottom: -395px;
+            bottom: -300px;
             border-radius: 50%;
             transform: rotate(-19deg);
+            animation: drift-lower 26s ease-in-out infinite;
             background: rgba(24, 135, 149, .17);
             pointer-events: none;
+        }
+
+        @keyframes drift-upper {
+            50% {
+                transform: translate(58px, 48px) rotate(-17deg);
+            }
+        }
+
+        @keyframes drift-lower {
+            50% {
+                transform: translate(-60px, -52px) rotate(-19deg);
+            }
         }
 
         /* LEFT BRANDING */
@@ -133,27 +142,26 @@
 
             align-self: center;
             width: 100%;
-            max-width: 540px;
         }
 
         .brand-name {
             margin: 0;
-            font-size: clamp(62px, 6.5vw, 100px);
+            font-size: clamp(60px, 5vw, 76px);
             font-weight: 800;
             line-height: 1;
-            letter-spacing: -5px;
+            letter-spacing: -4px;
         }
 
         .tagline {
-            margin: 25px 0 24px;
-            font-size: clamp(16px, 1.6vw, 21px);
+            margin: 18px 0 12px;
+            font-size: clamp(16px, 1.25vw, 18px);
             font-weight: 500;
             line-height: 1.5;
         }
 
         .illustration {
-            width: min(100%, 460px);
-            margin-top: 22px;
+            width: min(100%, 370px);
+            margin-top: 14px;
         }
 
         .illustration img {
@@ -176,7 +184,6 @@
             justify-self: end;
 
             width: 100%;
-            max-width: 445px;
             min-height: 0;
         }
 
@@ -191,8 +198,8 @@
             align-items: center;
 
             width: 100%;
-            height: 52px;
-            margin-top: 62px;
+            height: 44px;
+            margin-top: clamp(12px, 5vh, 62px);
             padding: 5px;
 
             border: 1px solid rgba(240, 237, 204, .18);
@@ -320,8 +327,8 @@
         }
 
         .form-title {
-            margin: 0 0 26px;
-            font-size: 30px;
+            margin: 0 0 20px;
+            font-size: 26px;
             font-weight: 750;
             letter-spacing: -.7px;
         }
@@ -330,7 +337,7 @@
 
         .form-field {
             min-width: 0;
-            margin-bottom: 26px;
+            margin-bottom: 18px;
         }
 
         .input-wrapper {
@@ -344,7 +351,8 @@
             width: 100%;
             min-width: 0;
 
-            padding: 13px 3px 12px;
+            min-height: 44px;
+            padding: 9px 3px;
 
             border: none;
             border-bottom: 2px solid var(--cream);
@@ -407,7 +415,8 @@
         .password-toggle {
             position: absolute;
             right: 0;
-            bottom: 11px;
+            top: 50%;
+            transform: translateY(-50%);
 
             padding: 5px;
             border: none;
@@ -438,6 +447,11 @@
             line-height: 1.5;
         }
 
+        .message,
+        .field-error {
+            overflow-wrap: anywhere;
+        }
+
         .field-error {
             margin-top: 7px;
             color: var(--error);
@@ -450,7 +464,7 @@
         .submit-button {
             display: block;
             width: 100%;
-            min-height: 60px;
+            min-height: 48px;
             margin-top: 12px;
 
             border: none;
@@ -460,7 +474,7 @@
             color: var(--teal);
 
             font: inherit;
-            font-size: 19px;
+            font-size: 16px;
             font-weight: 750;
             cursor: pointer;
 
@@ -479,7 +493,7 @@
         }
 
         .helper-link {
-            margin: 21px 0 0;
+            margin: 16px 0 0;
             color: var(--muted);
             text-align: center;
             font-size: 13px;
@@ -499,33 +513,15 @@
 
         @media (max-width: 950px) {
             .auth-container {
-                padding: 45px 40px;
-                gap: 35px;
-            }
-
-            .brand-name {
-                font-size: 72px;
+                padding-inline: 40px;
             }
         }
 
         @media (max-width: 760px) {
-            body {
-                padding: 14px;
-            }
-
             .auth-container {
-                height: auto;
-                min-height: 0;
-                grid-template-columns: 1fr;
+                grid-template-columns: minmax(0, 1fr);
                 gap: 25px;
                 padding: 36px 30px;
-                overflow: hidden;
-            }
-
-            .branding,
-            .auth-section {
-                width: 100%;
-                max-width: 100%;
             }
 
             .auth-section {
@@ -554,7 +550,6 @@
         @media (max-width: 440px) {
             .auth-container {
                 padding: 30px 22px;
-                border-radius: 18px;
             }
 
             .brand-name {
@@ -567,6 +562,10 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
+            .auth-container::before,
+            .auth-container::after {
+                animation: none;
+            }
 
             *,
             *::before,
@@ -661,7 +660,7 @@
                     {% csrf_token %}
 
                     {% if form.non_field_errors %}
-                    <div class="messages">
+                    <div class="messages" role="alert">
                         {% for error in form.non_field_errors %}
                         <div class="message">
                             {{ error }}
@@ -682,11 +681,18 @@
                             {{ field }}
                         </div>
 
-                        {% for error in field.errors %}
-                        <div class="field-error">
-                            {{ error }}
-                        </div>
-                        {% endfor %}
+                        {% if field.help_text %}
+                            <div class="sr-only" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>
+                        {% endif %}
+                        {% if field.errors %}
+                            <div id="{{ field.auto_id }}_error">
+                                {% for error in field.errors %}
+                                <div class="field-error">
+                                    {{ error }}
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
 
                     </div>
 
