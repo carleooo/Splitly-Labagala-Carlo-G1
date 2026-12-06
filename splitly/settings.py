@@ -15,7 +15,7 @@ from pathlib import Path
 import os
 from dotenv import dotenv_values
 
-from .environment import database_settings, environment_mode, security_settings
+from .environment import database_settings, environment_mode, running_on_render, security_settings
 
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -34,6 +34,16 @@ SECRET_KEY, DEBUG, ALLOWED_HOSTS, CSRF_TRUSTED_ORIGINS = security_settings(
 )
 
 
+# Trust the forwarded scheme only behind Render's managed TLS proxy.
+if _is_production:
+    if running_on_render(_process_environment):
+        SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 300
+
+
 # Application definition
 
 INSTALLED_APPS = [
@@ -49,6 +59,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    *(["whitenoise.middleware.WhiteNoiseMiddleware"] if _is_production else []),
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -83,7 +94,7 @@ WSGI_APPLICATION = "splitly.wsgi.application"
 DATABASES = {
     "default": database_settings(_process_environment, _file_environment, BASE_DIR, _is_production)
 }
-del _process_environment, _file_environment, _is_production
+del _process_environment, _file_environment
 
 
 # Password validation
@@ -122,16 +133,32 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+if _is_production:
+    STORAGES = {
+        "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+        "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+    }
 
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
+# Splitly has no email delivery workflow.
 MAILERS = {
     "default": {
-        "BACKEND": "django.core.mail.backends.console.EmailBackend",
+        "BACKEND": (
+            "django.core.mail.backends.dummy.EmailBackend"
+            if _is_production
+            else "django.core.mail.backends.console.EmailBackend"
+        ),
     },
 }
+if _is_production:
+    # The dummy backend is intentional. No Splitly workflow sends email.
+    SILENCED_SYSTEM_CHECKS = ["mail.E001"]
+del _is_production
 
 AUTH_USER_MODEL = "accounts.User"
 LOGIN_URL = "login"
