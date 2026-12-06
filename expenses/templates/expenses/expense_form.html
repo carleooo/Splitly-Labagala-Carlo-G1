@@ -17,13 +17,13 @@
     </header>
 
     <div class="expense-form-grid">
-        <section class="expense-panel" aria-labelledby="expense-information">
+        <section class="ui-panel expense-panel" aria-labelledby="expense-information">
             <h2 id="expense-information">Expense Information</h2>
             <form class="expense-form" method="post">
                 {% csrf_token %}
                 {{ form.non_field_errors }}
                 {% for field in form.visible_fields %}
-                    <div class="expense-field">
+                    <div class="ui-field expense-field">
                         {{ field.label_tag }}
                         {{ field }}
                         {% if field.help_text %}
@@ -33,12 +33,12 @@
                     </div>
                 {% endfor %}
                 <div class="expense-actions">
-                    <button class="expense-button expense-button-primary" type="submit">{{ button_text }}</button>
-                    <a class="expense-button expense-button-secondary" href="{% url 'expenses:expense_list' group.pk %}">Cancel</a>
+                    <button class="ui-button ui-button-primary" type="submit">{{ button_text }}</button>
+                    <a class="ui-button ui-button-secondary" href="{% url 'expenses:expense_list' group.pk %}">Cancel</a>
                 </div>
             </form>
         </section>
-        <aside class="expense-panel expense-split-note" aria-labelledby="equal-splitting">
+        <aside class="ui-panel expense-panel expense-split-note" aria-labelledby="equal-splitting">
             <span class="expense-note-icon" aria-hidden="true">₱</span>
             <h2 id="equal-splitting">Equal Splitting</h2>
             <p>Enter the total amount in Philippine pesos and choose the group member who paid. When you save, Splitly calculates each member’s share and distributes any remaining centavos so the shares add up to the total.</p>

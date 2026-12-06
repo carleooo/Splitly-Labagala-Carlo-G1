@@ -1,4 +1,4 @@
-function renderSpendingTrend(plot) {
+function renderSpendingTrend(plot, refined) {
     const values = plot.nextElementSibling;
     const entries = [...values.children].map((entry) => {
         const [year, month] = entry.dataset.month.split("-").map(Number);
@@ -55,17 +55,24 @@ function renderSpendingTrend(plot) {
         y: height * (1 - entry.amount / (divisions * step)),
     }));
 
+    let plotContent = svg;
+    if (refined) {
+        const clip = element(svg, "clipPath", { id: "dashboard-trend-reveal" });
+        element(clip, "rect", { x: 0, y: -6, width, height: height + 12, class: "chart-reveal" });
+        plotContent = element(svg, "g", { "clip-path": "url(#dashboard-trend-reveal)" });
+    }
+
     for (let index = 1; index < points.length; index++) {
         const start = points[index - 1];
         const end = points[index];
         const gap = end.month - start.month > 1;
         if (!gap) {
-            element(svg, "path", {
+            element(plotContent, "path", {
                 d: `M ${start.x} ${start.y} L ${end.x} ${end.y} V ${height} H ${start.x} Z`,
                 fill: "url(#trend-area)",
             });
         }
-        const segment = element(svg, "path", {
+        const segment = element(plotContent, "path", {
             d: `M ${start.x} ${start.y} L ${end.x} ${end.y}`,
             class: "chart-curve",
         });
@@ -73,7 +80,7 @@ function renderSpendingTrend(plot) {
     }
 
     for (const point of points) {
-        const dot = element(svg, "circle", { cx: point.x, cy: point.y, r: 4, class: "chart-point" });
+        const dot = element(plotContent, "circle", { cx: point.x, cy: point.y, r: 4, class: "chart-point" });
         element(dot, "title", {}).textContent = point.title;
         const label = document.createElement("span");
         label.textContent = point.label;
@@ -85,7 +92,7 @@ function renderSpendingTrend(plot) {
     values.classList.add("visually-hidden");
 }
 
-function renderSpendingComposition(donut) {
+function renderSpendingComposition(donut, refined) {
     const entries = [...donut.parentElement.querySelectorAll("[data-amount]")];
     const total = entries.reduce((sum, entry) => sum + Number(entry.dataset.amount), 0);
     if (total <= 0) return;
@@ -108,7 +115,12 @@ function renderSpendingComposition(donut) {
         return `var(--series-${index + 1}) ${start}% ${end}%`;
     });
 
-    donut.style.background = `conic-gradient(${stops.join(", ")})`;
+    const colors = `conic-gradient(${stops.join(", ")})`;
+    if (refined) {
+        donut.style.setProperty("--donut-colors", colors);
+    } else {
+        donut.style.background = colors;
+    }
     donut.querySelector(".donut-center strong").textContent = new Intl.NumberFormat("en-PH", {
         style: "currency",
         currency: "PHP",
@@ -117,8 +129,9 @@ function renderSpendingComposition(donut) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+    const refined = document.body.classList.contains("dashboard-refined");
     const plot = document.querySelector(".line-plot");
-    if (plot) renderSpendingTrend(plot);
+    if (plot) renderSpendingTrend(plot, refined);
     const donut = document.querySelector(".donut");
-    if (donut) renderSpendingComposition(donut);
+    if (donut) renderSpendingComposition(donut, refined);
 });

@@ -1,5 +1,7 @@
 {% extends "expenses/groups_base.html" %}
 
+{% block main_class %}{{ block.super }} group-detail-page{% endblock %}
+
 {% block title %}{{ group.name }}{% endblock %}
 
 {% block expenses_url %}{% url 'expenses:expense_list' group.pk %}{% endblock %}
@@ -8,7 +10,7 @@
     <nav class="group-breadcrumb" aria-label="Breadcrumb">
         <a href="{% url 'dashboard' %}">Dashboard</a>
         <span aria-hidden="true">/</span>
-        <a href="{% url 'expenses:group_list' %}">My Groups</a>
+        <a class="group-back-link" href="{% url 'expenses:group_list' %}">My Groups</a>
         <span aria-hidden="true">/</span>
         <span aria-current="page">{{ group.name }}</span>
     </nav>
@@ -17,7 +19,7 @@
         <h1>{{ group.name }}</h1>
     </header>
 
-    <section class="group-panel group-overview" aria-labelledby="group-overview">
+    <section class="ui-panel group-panel group-overview" aria-labelledby="group-overview">
         <div class="group-overview-copy">
             <span class="group-initial" aria-hidden="true">{{ group.name|first|upper }}</span>
             <div>
@@ -27,16 +29,16 @@
             </div>
         </div>
         <div class="group-actions">
-            <a class="group-button group-button-primary" href="{% url 'expenses:expense_list' group.pk %}">View Expenses <span aria-hidden="true">↗</span></a>
+            <a class="ui-button ui-button-primary" href="{% url 'expenses:expense_list' group.pk %}">View Expenses <span aria-hidden="true">↗</span></a>
             {% if is_owner %}
-                <a class="group-button group-button-secondary" href="{% url 'expenses:group_edit' group.pk %}">Edit Group</a>
+                <a class="ui-button ui-button-secondary" href="{% url 'expenses:group_edit' group.pk %}">Edit Group</a>
             {% endif %}
         </div>
     </section>
 
     <div class="group-detail-grid">
         <div class="group-detail-column">
-            <section class="group-panel" aria-labelledby="group-members">
+            <section class="ui-panel group-panel" aria-labelledby="group-members">
                 <h2 id="group-members">Group Members</h2>
                 <ul class="group-members">
                     {% for membership in memberships %}
@@ -55,38 +57,38 @@
                 </ul>
             </section>
             {% if is_owner %}
-                <section class="group-panel" aria-labelledby="add-member">
+                <section class="ui-panel group-panel" aria-labelledby="add-member">
                     <h2 id="add-member">Add a Member</h2>
                     <p class="group-meta">Enter the username of an existing Splitly account.</p>
                     <form class="group-member-form" method="post" action="{% url 'expenses:group_add_member' group.pk %}">
                         {% csrf_token %}
-                        <div class="group-field">
+                        <div class="ui-field group-field">
                             <label for="{{ member_form.username.id_for_label }}">Username</label>
                             {{ member_form.username }}
                         </div>
-                        <button class="group-button group-button-primary" type="submit">Add Member</button>
+                        <button class="ui-button ui-button-primary" type="submit">Add Member</button>
                     </form>
                 </section>
             {% endif %}
         </div>
 
         <div class="group-detail-column">
-            <section class="group-panel" aria-labelledby="group-information">
+            <section class="ui-panel group-panel" aria-labelledby="group-information">
                 <h2 id="group-information">Group Information</h2>
                 <dl class="group-information">
                     <div><dt>Group Owner</dt><dd>{{ group.created_by.username }}</dd></div>
                     <div><dt>Date Created</dt><dd>{{ group.created_at|date:"F j, Y" }}</dd></div>
-                    <div><dt>Members</dt><dd>{{ memberships|length }}</dd></div>
+                    <div><dt>Members</dt><dd data-count-up>{{ memberships|length }}</dd></div>
                 </dl>
             </section>
             {% if is_owner %}
-                <section class="group-panel group-danger" aria-labelledby="delete-group">
+                <section class="ui-panel group-panel group-danger" aria-labelledby="delete-group">
                     <h2 id="delete-group">Delete Group</h2>
                     <p class="group-meta">Permanently remove this group and its related data.</p>
                     <form method="post" action="{% url 'expenses:group_delete' group.pk %}"
                           onsubmit="return confirm('Delete this group permanently? This cannot be undone.');">
                         {% csrf_token %}
-                        <button class="group-button group-button-danger" type="submit">Delete Group</button>
+                        <button class="ui-button ui-button-danger" type="submit">Delete Group</button>
                     </form>
                 </section>
             {% endif %}

@@ -2,7 +2,7 @@
 {% load static %}
 
 {% block page_styles %}<link rel="stylesheet" href="{% static 'expenses/expenses.css' %}">{% endblock %}
-{% block main_class %}expenses-page{% endblock %}
+{% block main_class %}ui-page expenses-page{% endblock %}
 {% block expenses_current %} aria-current="page"{% endblock %}
 {% block expenses_url %}{% url 'expenses:expense_list' group.pk %}{% endblock %}
 

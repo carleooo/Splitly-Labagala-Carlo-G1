@@ -1,0 +1,94 @@
+.dashboard-refined .welcome {
+    row-gap: 19px;
+    margin: 30px 0;
+}
+.dashboard-refined .summary { align-self: center; margin-top: 0; }
+.dashboard-refined .monthly-total {
+    background: linear-gradient(105deg, var(--brand-teal), var(--brand-glow));
+    color: var(--brand-paper);
+    padding-block: 9px;
+}
+.dashboard-refined .monthly-total strong { font-size: 1.35rem; }
+
+.dashboard-refined .card-grid { gap: 17px; }
+.dashboard-refined .card {
+    background: var(--panel);
+    border-color: transparent;
+    border-radius: var(--surface-radius);
+    box-shadow: none;
+}
+.dashboard-refined .activity,
+.dashboard-refined .groups {
+    background: none;
+    border-block-start-color: var(--line);
+    border-radius: 0;
+    padding-inline: 0;
+}
+.dashboard-refined .trends,
+.dashboard-refined .composition { border-block-start-color: var(--line); }
+.dashboard-refined .balances {
+    background: radial-gradient(ellipse at 9% 0%, light-dark(var(--brand-glow), #344e59), transparent 80%),
+        linear-gradient(155deg, var(--balance-edge), light-dark(var(--brand-deep), #15242d));
+    color: var(--brand-paper);
+}
+.dashboard-refined .balances p { color: var(--brand-muted); }
+.dashboard-refined .balances .card-icon { color: var(--brand-paper); }
+.dashboard-refined .balance-art {
+    background: linear-gradient(155deg, var(--brand-blue), var(--brand-aqua) 60%, var(--brand-cream));
+}
+.dashboard-refined .records .member-count { display: inline; }
+
+
+.dashboard-refined :is(.card-action):hover { background: var(--soft); box-shadow: var(--shadow); }
+.dashboard-refined .table-scroll tr:focus-within td,
+.dashboard-refined .table-scroll tr:hover td { background: var(--soft); }
+.dashboard-refined .table-scroll td { transition: background-color var(--ui-speed) ease; }
+
+@property --dashboard-donut-sweep {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 360deg;
+}
+.dashboard-refined .donut {
+    isolation: isolate;
+    position: relative;
+}
+.dashboard-refined .donut::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--donut-colors);
+    mask-image: conic-gradient(black 0deg var(--dashboard-donut-sweep), transparent var(--dashboard-donut-sweep) 360deg);
+}
+
+@keyframes dashboard-reveal-line {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+@keyframes dashboard-reveal-donut {
+    from { --dashboard-donut-sweep: 0deg; }
+    to { --dashboard-donut-sweep: 360deg; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .dashboard-refined :is(.welcome-copy, .monthly, .summary, .card) {
+        animation: app-arrive 330ms ease-out both;
+    }
+    .dashboard-refined .welcome-copy { animation-delay: 50ms; }
+    .dashboard-refined :is(.monthly, .summary) { animation-delay: 105ms; }
+    .dashboard-refined :is(.trends, .composition) { animation-delay: 155ms; }
+    .dashboard-refined :is(.activity, .expenses, .groups, .balances) { animation-delay: 210ms; }
+    .dashboard-refined .chart-reveal { animation: dashboard-reveal-line 820ms cubic-bezier(.19, 1, .35, 1) both; }
+    .dashboard-refined .donut::before { animation: dashboard-reveal-donut 820ms cubic-bezier(.19, 1, .35, 1) both; }
+}
+
+@media (max-width: 1000px) {
+    .dashboard-refined .welcome { margin-block: 23px; }
+    .dashboard-refined .card-grid { gap: 13px; }
+}
+
+@media (max-width: 595px) {
+    .dashboard-refined .welcome { row-gap: 13px; }
+}

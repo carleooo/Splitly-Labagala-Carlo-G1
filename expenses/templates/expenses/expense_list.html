@@ -8,20 +8,20 @@
             <h1>Expenses</h1>
             <p>Shared expenses and each member’s recorded share for <strong>{{ group.name }}</strong>.</p>
         </div>
-        <a class="expense-button expense-button-primary" href="{% url 'expenses:expense_create' group.pk %}"><span aria-hidden="true">+</span> Add Expense</a>
+        <a class="ui-button ui-button-primary" href="{% url 'expenses:expense_create' group.pk %}"><span aria-hidden="true">+</span> Add Expense</a>
     </header>
 
     {% if expenses %}
         <ul class="expense-grid">
             {% for expense in expenses %}
                 <li>
-                    <article class="expense-panel expense-card" aria-labelledby="expense-{{ expense.pk }}">
+                    <article class="ui-panel expense-panel expense-card" aria-labelledby="expense-{{ expense.pk }}">
                         <header class="expense-card-heading">
                             <div>
                                 <h2 id="expense-{{ expense.pk }}">{{ expense.title }}</h2>
                                 <time datetime="{{ expense.created_at|date:'Y-m-d' }}">{{ expense.created_at|date:"M d, Y" }}</time>
                             </div>
-                            <strong class="expense-total">₱{{ expense.amount|floatformat:"2g" }}</strong>
+                            <strong class="expense-total" data-count-up>₱{{ expense.amount|floatformat:"2g" }}</strong>
                         </header>
 
                         <dl class="expense-meta">
@@ -46,11 +46,11 @@
 
                         {% if expense.created_by_id == request.user.pk %}
                             <footer class="expense-actions expense-card-actions">
-                                <a class="expense-button expense-button-secondary" href="{% url 'expenses:expense_edit' group.pk expense.pk %}">Edit Expense</a>
+                                <a class="ui-button ui-button-secondary" href="{% url 'expenses:expense_edit' group.pk expense.pk %}">Edit Expense</a>
                                 <form method="post" action="{% url 'expenses:expense_delete' group.pk expense.pk %}"
                                       onsubmit="return confirm('Delete this expense permanently?');">
                                     {% csrf_token %}
-                                    <button class="expense-button expense-button-danger" type="submit">Delete Expense</button>
+                                    <button class="ui-button ui-button-danger" type="submit">Delete Expense</button>
                                 </form>
                             </footer>
                         {% endif %}
@@ -59,10 +59,10 @@
             {% endfor %}
         </ul>
     {% else %}
-        <section class="expense-panel expense-empty" aria-labelledby="no-expenses">
+        <section class="ui-panel expense-panel expense-empty" aria-labelledby="no-expenses">
             <h2 id="no-expenses">No expenses recorded yet</h2>
             <p>Add a shared expense to calculate each member’s share.</p>
-            <a class="expense-button expense-button-primary" href="{% url 'expenses:expense_create' group.pk %}">Add First Expense</a>
+            <a class="ui-button ui-button-primary" href="{% url 'expenses:expense_create' group.pk %}">Add First Expense</a>
         </section>
     {% endif %}
 {% endblock %}

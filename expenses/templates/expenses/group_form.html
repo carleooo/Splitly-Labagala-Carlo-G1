@@ -18,13 +18,13 @@
         </div>
     </header>
 
-    <section class="group-panel group-form-panel" aria-labelledby="group-information">
+    <section class="ui-panel group-panel group-form-panel" aria-labelledby="group-information">
         <h2 id="group-information">Group Information</h2>
         <form class="group-edit-form" method="post">
             {% csrf_token %}
             {{ form.non_field_errors }}
             {% for field in form.visible_fields %}
-                <div class="group-field">
+                <div class="ui-field group-field">
                     {{ field.label_tag }}
                     {{ field }}
                     {% if field.help_text %}
@@ -34,8 +34,8 @@
                 </div>
             {% endfor %}
             <div class="group-actions group-form-actions">
-                <button class="group-button group-button-primary" type="submit">{{ button_text }}</button>
-                <a class="group-button group-button-secondary" href="{% url 'expenses:group_list' %}">Cancel</a>
+                <button class="ui-button ui-button-primary" type="submit">{{ button_text }}</button>
+                <a class="ui-button ui-button-secondary" href="{% url 'expenses:group_list' %}">Cancel</a>
             </div>
         </form>
     </section>

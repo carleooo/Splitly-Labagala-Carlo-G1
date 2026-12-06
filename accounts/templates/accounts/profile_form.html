@@ -14,13 +14,13 @@
         </div>
     </header>
 
-    <section class="profile-panel profile-form-panel" aria-labelledby="profile-form-heading">
+    <section class="ui-panel profile-panel profile-form-panel" aria-labelledby="profile-form-heading">
         <h2 id="profile-form-heading">{% block form_heading %}{% endblock %}</h2>
         <form class="profile-form" method="post">
             {% csrf_token %}
             {{ form.non_field_errors }}
             {% for field in form.visible_fields %}
-                <div class="profile-field">
+                <div class="ui-field profile-field">
                     <div class="profile-field-heading">
                         {{ field.label_tag }}
                         {% if field.field.required %}<span aria-hidden="true">Required</span>{% endif %}
@@ -36,8 +36,8 @@
             {% endfor %}
             {% block form_support %}{% endblock %}
             <div class="profile-actions">
-                <button class="profile-button profile-button-primary" type="submit">{% block submit_label %}{% endblock %}</button>
-                <a class="profile-button profile-button-secondary" href="{% url 'profile' %}">Cancel</a>
+                <button class="ui-button ui-button-primary" type="submit">{% block submit_label %}{% endblock %}</button>
+                <a class="ui-button ui-button-secondary" href="{% url 'profile' %}">Cancel</a>
             </div>
         </form>
     </section>
