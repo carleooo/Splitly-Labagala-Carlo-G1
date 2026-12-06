@@ -13,36 +13,35 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 from pathlib import Path
 import os
-from dotenv import load_dotenv
+from dotenv import dotenv_values
+
+from .environment import database_settings, environment_mode, running_on_render, security_settings
 
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(BASE_DIR / ".env")
+_process_environment = dict(os.environ)
+# Keep file values separate from process values across reloads and subprocesses.
+_file_environment = {
+    name: value for name, value in dotenv_values(BASE_DIR / ".env", encoding="utf-8-sig").items()
+    if value is not None
+}
 
-
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
-
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
-
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.getenv("DJANGO_DEBUG", "False").strip().lower() in (
-    "true",
-    "1",
-    "yes",
-    "on",
+DJANGO_ENV = environment_mode(_process_environment, _file_environment)
+_is_production = DJANGO_ENV == "production"
+SECRET_KEY, DEBUG, ALLOWED_HOSTS, CSRF_TRUSTED_ORIGINS = security_settings(
+    _process_environment, _file_environment, _is_production,
 )
 
-ALLOWED_HOSTS = [
-    host.strip()
-    for host in os.getenv(
-        "DJANGO_ALLOWED_HOSTS",
-        "127.0.0.1,localhost",
-    ).split(",")
-    if host.strip()
-]
+
+# Trust the forwarded scheme only behind Render's managed TLS proxy.
+if _is_production:
+    if running_on_render(_process_environment):
+        SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 300
 
 
 # Application definition
@@ -60,6 +59,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    *(["whitenoise.middleware.WhiteNoiseMiddleware"] if _is_production else []),
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -92,19 +92,9 @@ WSGI_APPLICATION = "splitly.wsgi.application"
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.getenv("DB_NAME"),
-        "USER": os.getenv("DB_USER"),
-        "PASSWORD": os.getenv("DB_PASSWORD"),
-        "HOST": os.getenv("DB_HOST"),
-        "PORT": os.getenv("DB_PORT", "5432"),
-        "OPTIONS": {
-            "sslmode": "require",
-        },
-        "CONN_MAX_AGE": 0,
-    }
+    "default": database_settings(_process_environment, _file_environment, BASE_DIR, _is_production)
 }
+del _process_environment, _file_environment
 
 
 # Password validation
@@ -143,16 +133,32 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+if _is_production:
+    STORAGES = {
+        "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+        "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+    }
 
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
+# Splitly has no email delivery workflow.
 MAILERS = {
     "default": {
-        "BACKEND": "django.core.mail.backends.console.EmailBackend",
+        "BACKEND": (
+            "django.core.mail.backends.dummy.EmailBackend"
+            if _is_production
+            else "django.core.mail.backends.console.EmailBackend"
+        ),
     },
 }
+if _is_production:
+    # The dummy backend is intentional. No Splitly workflow sends email.
+    SILENCED_SYSTEM_CHECKS = ["mail.E001"]
+del _is_production
 
 AUTH_USER_MODEL = "accounts.User"
 LOGIN_URL = "login"

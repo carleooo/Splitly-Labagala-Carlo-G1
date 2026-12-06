@@ -99,23 +99,21 @@ python -m pip install -r requirements.txt
 
 ### 5. Configure environment variables
 
-Create a `.env` file in the project root.
+Place your own or your professor-provided `.env` in the project root. Use [.env.example](.env.example) as a reference. Choose one PostgreSQL format: `DATABASE_URL` (percent-encode special characters in credentials) or `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and `DB_HOST`. The PostgreSQL port defaults to 5432 and TLS is required by default. For separate local fields, `DB_SSLMODE=disable` is available for a disposable server without TLS. For URLs, put `sslmode` in the URL query.
+
+Existing process variables override the file, including across aliases. Within the same source, `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS`, and `DJANGO_CSRF_TRUSTED_ORIGINS` take precedence over `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, and `CSRF_TRUSTED_ORIGINS`. A process-level URL or connection field selects the PostgreSQL format before any file-level format. Within a source, a nonblank URL wins, and invalid PostgreSQL settings or connection failures surface as errors.
+
+For standalone SQLite evaluation, use this local configuration with a key you generate yourself:
 
 ```env
-DJANGO_SECRET_KEY=your_secret_key
-DJANGO_DEBUG=False
-DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost
-
-DB_NAME=postgres
-DB_USER=your_supabase_pooler_username
-DB_PASSWORD=your_database_password
-DB_HOST=your_supabase_pooler_host
-DB_PORT=5432
+DJANGO_ENV=local
+DJANGO_SECRET_KEY=replace-with-your-own-local-key
+DJANGO_USE_SQLITE=1
 ```
 
-Replace the example values with your own Supabase database credentials.
+SQLite is also selected in local mode when no database configuration is supplied. Both paths use the Git-ignored `db.sqlite3` in the project root and create an independent database when you apply migrations. A configured PostgreSQL connection failure never triggers a fallback. To return to PostgreSQL, remove `DJANGO_USE_SQLITE` or set it to `0`. A process value of `DJANGO_USE_SQLITE=0` overrides a file value of `1`.
 
-**Security reminder:** Do not commit `.env` or share actual database credentials and secret keys in the repository.
+On Render or with `DJANGO_ENV=production`, Splitly requires hosted PostgreSQL with TLS, a nonblank secret key, `DEBUG=False`, exact deployment hostnames, and HTTPS CSRF trusted origins. SQLite is only for local development and evaluation. Keep `.env` and credentials out of version control.
 
 ### 6. Apply database migrations
 
@@ -151,6 +149,25 @@ Visit:
 
 http://127.0.0.1:8000/login/
 
+## Preliminary Render setup
+
+The repo's `render.yaml` defines a free Python web service from `main` using the existing Supabase PostgreSQL database. Apply the Blueprint after the reviewed release has reached `main`.
+
+| Setting | Value |
+| --- | --- |
+| Python | `3.14.10`, pinned in `.python-version` |
+| Build | `bash build.sh` |
+| Start | `gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 2 --timeout 60 splitly.wsgi:application` |
+| Health check | `/login/` |
+
+Set `DJANGO_ENV=production`, `DJANGO_DEBUG=False`, and provide a strong `DJANGO_SECRET_KEY` of at least 50 characters in Render's private environment settings. The Blueprint also prompts for `DATABASE_URL`. A manually configured service can supply `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, and optional `DB_PORT` and `DB_SSLMODE` instead. Hosted PostgreSQL must use TLS. SQLite is permitted only for local development and evaluation using the setup above.
+
+Render supplies `RENDER_EXTERNAL_HOSTNAME` and `RENDER_EXTERNAL_URL`. Splitly adds the deployed hostname and HTTPS origin to Django's configuration. For custom domains, set `DJANGO_ALLOWED_HOSTS` and `DJANGO_CSRF_TRUSTED_ORIGINS` with exact entries. The existing unprefixed aliases also work.
+
+The [free plan lacks a pre-deploy command](https://render.com/docs/deploys#pre-deploy-command). The build installs dependencies, collects compressed manifest static files, then applies reviewed migrations using `python manage.py migrate --noinput`. This applies pending migrations to the configured Supabase database when you deploy. It does not seed accounts or reset data. The production build requires Render's environment marker. Use the normal local setup commands for evaluation.
+
+Django recognizes HTTPS forwarded by Render's TLS proxy and uses secure session and CSRF cookies. HSTS starts at five minutes for the current host. Subdomain coverage and preload are deliberately disabled. Splitly has no email delivery workflow, so production uses Django's dummy mail backend and silences only deployment check `mail.E001`.
+
 ## Using the Core Feature
 
 1. Register or log in.
@@ -163,6 +180,23 @@ http://127.0.0.1:8000/login/
 8. Enter the expense title, amount, and payer.
 9. Save the expense to calculate the equal shares.
 10. View, edit, or delete expenses as permitted.
+
+## Demonstration dataset
+
+The demo command previews or creates 10 fictional accounts, six groups, 33 memberships, 60 Philippine-peso expenses, and 330 stored shares. It uses the database selected by Splitly’s normal environment configuration. Confirm the target environment before applying.
+
+```powershell
+python manage.py seed_demo --dry-run
+python manage.py seed_demo --apply
+```
+
+Preview is also the default. For a reproducible presentation date, pass `--as-of YYYY-MM-DD` to both commands. The default anchor is today on first creation. Reruns without an explicit date retain the stored anchor.
+
+- For local evaluation, set `DJANGO_ENV=local` and `DJANGO_USE_SQLITE=1`, then run `python manage.py migrate` before previewing and applying.
+- For hosted PostgreSQL, run the same command in an explicitly configured PostgreSQL environment after checking the target and migration status. Preview first and apply only when authorized to add demo records to that database. Deployment builds do not run this command.
+- Before the first apply, supply distinct strong passwords in the process variables `SPLITLY_DEMO_MEMBER_PASSWORD` and `SPLITLY_DEMO_ADMIN_PASSWORD`. Inject them privately through your shell or secret manager. The command uses Django’s password validators and does not print passwords. Administrator credentials are available separately for private sharing with the professor.
+- Sign in as `splitly_demo_member` to see all six groups, recent spending, and stored shares. Sign in separately as `splitly_demo_admin` to verify the Administrator Dashboard. The eight supporting Member accounts, `splitly_demo_member02` through `splitly_demo_member09`, have unusable passwords and represent fictional participants.
+- An intact dataset can be rerun without duplicates or password changes. If the command reports a collision, verify the reserved identifiers and target database. It leaves existing rows untouched and does not repair or reset a partial dataset.
 
 ## Access Control
 

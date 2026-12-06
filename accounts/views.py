@@ -13,6 +13,7 @@ from django.contrib.auth.forms import (
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import render, redirect
 
+from .dashboard import dashboard_context
 from .forms import RegisterForm, ProfileUpdateForm
 
 
@@ -80,7 +81,9 @@ def admin_dashboard_view(request):
     if not request.user.is_superuser:
         raise PermissionDenied
 
-    return render(request, "accounts/admin_dashboard.html")
+    return render(
+        request, "accounts/admin_dashboard.html", dashboard_context(request.user)
+    )
 
 
 @login_required
@@ -88,7 +91,7 @@ def member_dashboard_view(request):
     if request.user.is_superuser:
         raise PermissionDenied
 
-    return render(request, "accounts/dashboard.html")
+    return render(request, "accounts/dashboard.html", dashboard_context(request.user))
 
 
 @login_required
