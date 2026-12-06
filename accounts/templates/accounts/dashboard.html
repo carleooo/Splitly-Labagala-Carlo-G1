@@ -1,193 +1,152 @@
+{% extends "app_shell.html" %}
 {% load static l10n %}
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}Dashboard{% endblock %} · Splitly</title>
-    <script src="{% static 'accounts/dashboard-theme.js' %}"></script>
-    <link rel="stylesheet" href="{% static 'accounts/dashboard.css' %}">
-</head>
-<body>
-    <a class="skip-link" href="#main">Skip to dashboard</a>
-    <div class="dashboard-shell">
-        <header class="topbar">
-            <div class="nav-layout">
-                <a class="brand" href="{% url 'dashboard' %}">
-                    <span class="brand-mark" aria-hidden="true"></span> Splitly
-                </a>
-                <nav aria-label="Main navigation">
-                    <a href="{% url 'dashboard' %}" aria-current="page">Dashboard</a>
-                    <a href="{% url 'expenses:group_list' %}">Groups</a>
-                    <a href="#recent-expenses">Expenses</a>
-                    <span aria-disabled="true">Balances <small>Soon</small></span>
-                    <span aria-disabled="true">Settlements <small>Soon</small></span>
-                    {% block admin_nav %}{% endblock %}
-                </nav>
-                <div class="account">
-                    <label class="theme-control" hidden>
-                        <span class="visually-hidden">Color theme</span>
-                        <select id="dashboard-theme">
-                            <option value="system">System theme</option>
-                            <option value="light">Light theme</option>
-                            <option value="dark">Dark theme</option>
-                        </select>
-                    </label>
-                    <a class="profile" href="{% url 'profile' %}" aria-label="Profile and settings">
-                        <span class="avatar" aria-hidden="true">{{ request.user.username|first|upper }}</span>
-                        <span>Profile</span>
-                    </a>
-                    <form method="post" action="{% url 'logout' %}">
-                        {% csrf_token %}
-                        <button type="submit">Log out</button>
-                    </form>
-                </div>
+
+{% block title %}Dashboard{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'accounts/dashboard.css' %}">{% endblock %}
+{% block page_scripts %}<script src="{% static 'accounts/dashboard-charts.js' %}" defer></script>{% endblock %}
+{% block skip_text %}Skip to dashboard{% endblock %}
+{% block main_class %}dashboard{% endblock %}
+{% block dashboard_current %} aria-current="page"{% endblock %}
+{% block expenses_url %}#recent-expenses{% endblock %}
+
+{% block content %}
+    <section class="welcome" aria-labelledby="welcome-heading">
+        <div class="welcome-copy">
+            <h1 id="welcome-heading">Hello, {{ request.user.first_name|default:request.user.username }}!</h1>
+            <p class="welcome-subtitle">Here’s your Splitly overview.</p>
+        </div>
+        <section class="monthly" aria-labelledby="monthly-heading">
+            <h2 id="monthly-heading">This Month’s Shared Spending</h2>
+            <div class="monthly-total">
+                <strong class="amount">₱{{ monthly_total|floatformat:"2g" }}</strong>
+                <span>{{ current_month|date:"F Y" }}</span>
             </div>
-        </header>
-        <main class="dashboard" id="main">
-            {% for message in messages %}
-                <p class="notice" role="status">{{ message }}</p>
-            {% endfor %}
-            <section class="welcome" aria-labelledby="welcome-heading">
-                <div class="welcome-copy">
-                    <h1 id="welcome-heading">Hello, {{ request.user.first_name|default:request.user.username }}!</h1>
-                    <p class="welcome-subtitle">Here’s your Splitly overview.</p>
-                </div>
-                <section class="monthly" aria-labelledby="monthly-heading">
-                    <h2 id="monthly-heading">This Month’s Shared Spending</h2>
-                    <div class="monthly-total">
-                        <strong class="amount">₱{{ monthly_total|floatformat:"2g" }}</strong>
-                        <span>{{ current_month|date:"F Y" }}</span>
-                    </div>
-                </section>
-                <dl class="summary">
-                    <div><dt><span class="metric-icon" aria-hidden="true">≋</span>Net Balance</dt><dd>Coming soon</dd></div>
-                    <div><dt><span class="metric-icon" aria-hidden="true">↗</span>You Owe</dt><dd>Coming soon</dd></div>
-                    <div><dt><span class="metric-icon" aria-hidden="true">↙</span>You Are Owed</dt><dd>Coming soon</dd></div>
-                </dl>
-            </section>
+        </section>
+        <dl class="summary">
+            <div><dt><span class="metric-icon" aria-hidden="true">≋</span>Net Balance</dt><dd>Coming soon</dd></div>
+            <div><dt><span class="metric-icon" aria-hidden="true">↗</span>You Owe</dt><dd>Coming soon</dd></div>
+            <div><dt><span class="metric-icon" aria-hidden="true">↙</span>You Are Owed</dt><dd>Coming soon</dd></div>
+        </dl>
+    </section>
 
-            <div class="card-grid">
-                <section class="card activity" aria-labelledby="activity-heading">
-                    <div class="card-header">
-                        <h2 id="activity-heading">Today’s Activity</h2>
-                        <span class="card-icon" aria-hidden="true">◷</span>
-                    </div>
-                    {% if activity %}
-                        <ol class="timeline">
-                            {% for event in activity %}
-                                <li>
-                                    <time datetime="{{ event.record.created_at|date:'c' }}" title="{{ event.record.created_at|time:'g:i A T' }}">{{ event.record.created_at|time:"g:i A" }}</time>
-                                    <div class="event-detail">
-                                        <span class="record-icon" aria-hidden="true">{% if event.record.group_id %}₱{% else %}◫{% endif %}</span>
-                                        <div><strong>{{ event.title }}</strong><span>{{ event.description }}{% if event.record.group_id %} · {{ event.record.group.name }}{% endif %}</span></div>
-                                    </div>
-                                </li>
-                            {% endfor %}
-                        </ol>
-                    {% else %}
-                        <p class="empty">No new groups or expenses today.</p>
-                    {% endif %}
-                </section>
-
-                <section class="card expenses" id="recent-expenses" tabindex="-1" aria-labelledby="expenses-heading">
-                    <div class="card-header">
-                        <h2 id="expenses-heading">Recent Expenses</h2>
-                        <a class="card-action" href="{% url 'expenses:group_list' %}">Browse groups <span aria-hidden="true">↗</span></a>
-                    </div>
-                    {% if recent_expenses %}
-                        <div class="table-scroll" role="region" aria-labelledby="expenses-heading" tabindex="0">
-                            <table>
-                                <thead><tr><th scope="col">Expense</th><th scope="col">Group</th><th scope="col">Paid by</th><th scope="col">Amount</th></tr></thead>
-                                <tbody>
-                                    {% for expense in recent_expenses %}
-                                        <tr>
-                                            <td><a class="expense-link" href="{% url 'expenses:expense_list' group_pk=expense.group_id %}"><span class="record-icon" aria-hidden="true">₱</span><span>{{ expense.title }}</span></a></td>
-                                            <td><span class="group-chip">{{ expense.group.name }}</span></td>
-                                            <td>{{ expense.paid_by.get_full_name|default:expense.paid_by.username }}</td>
-                                            <td class="amount">₱{{ expense.amount|floatformat:"2g" }}</td>
-                                        </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </div>
-                    {% else %}
-                        <p class="empty">No expenses have been recorded in your groups.</p>
-                    {% endif %}
-                </section>
-
-                <section class="card balances" aria-labelledby="balances-heading">
-                    <div class="card-header">
-                        <h2 id="balances-heading">Balances Snapshot</h2>
-                        <span class="card-icon" aria-hidden="true">⇄</span>
-                    </div>
-                    <p>Consolidated balances are in development.</p>
-                    <span class="status">Coming soon</span>
-                    <div class="balance-art" aria-hidden="true"></div>
-                </section>
-
-                <section class="card groups" aria-labelledby="groups-heading">
-                    <div class="card-header">
-                        <h2 id="groups-heading">My Groups</h2>
-                        <a class="card-action" href="{% url 'expenses:group_create' %}">New group <span aria-hidden="true">+</span></a>
-                    </div>
-                    {% if recent_groups %}
-                        <ul class="records">
-                            {% for group in recent_groups %}
-                                <li>
-                                    <span class="group-initial" aria-hidden="true">{{ group.name|first|upper }}</span>
-                                    <div><a href="{% url 'expenses:group_detail' pk=group.pk %}">{{ group.name }}</a><span>{{ group.member_count }} member{{ group.member_count|pluralize }} · <strong class="amount">₱{{ group.expense_total|floatformat:"2g" }} total</strong></span></div>
-                                </li>
-                            {% endfor %}
-                        </ul>
-                        <a href="{% url 'expenses:group_list' %}">View all groups</a>
-                    {% else %}
-                        <p class="empty">Groups you create or join will appear here.</p>
-                    {% endif %}
-                </section>
-
-                <section class="card trends" aria-labelledby="trends-heading">
-                    <h2 id="trends-heading">Spending Trends</h2>
-                    {% if trends %}
-                        <p class="chart-caption">Recorded spending by month</p>
-                        <div class="line-plot" aria-hidden="true" hidden></div>
-                        <ul class="trend-values" aria-label="Recorded spending by month">
-                            {% for entry in trends %}
-                                <li data-month="{{ entry.month|date:'Y-m' }}" data-amount="{{ entry.total|unlocalize }}">
-                                    <time datetime="{{ entry.month|date:'Y-m' }}">{{ entry.month|date:"M Y" }}</time>
-                                    <strong class="amount">₱{{ entry.total|floatformat:"2g" }}</strong>
-                                </li>
-                            {% endfor %}
-                        </ul>
-                    {% else %}
-                        <p class="empty">Record an expense to see monthly spending here.</p>
-                    {% endif %}
-                </section>
-
-                <section class="card composition" aria-labelledby="composition-heading">
-                    <h2 id="composition-heading">Spending by Group</h2>
-                    {% if composition %}
-                        <p class="chart-caption">All-time spending in the top five groups shown</p>
-                        <div class="composition-body">
-                            <div class="donut" hidden>
-                                <div class="donut-center"><strong class="amount"></strong><span>Total for shown groups</span></div>
+    <div class="card-grid">
+        <section class="card activity" aria-labelledby="activity-heading">
+            <div class="card-header">
+                <h2 id="activity-heading">Today’s Activity</h2>
+                <span class="card-icon" aria-hidden="true">◷</span>
+            </div>
+            {% if activity %}
+                <ol class="timeline">
+                    {% for event in activity %}
+                        <li>
+                            <time datetime="{{ event.record.created_at|date:'c' }}" title="{{ event.record.created_at|time:'g:i A T' }}">{{ event.record.created_at|time:"g:i A" }}</time>
+                            <div class="event-detail">
+                                <span class="record-icon" aria-hidden="true">{% if event.record.group_id %}₱{% else %}◫{% endif %}</span>
+                                <div><strong>{{ event.title }}</strong><span>{{ event.description }}{% if event.record.group_id %} · {{ event.record.group.name }}{% endif %}</span></div>
                             </div>
-                            <ul class="composition-legend" aria-label="Group spending and shares">
-                                {% for entry in composition %}
-                                    <li class="series-{{ forloop.counter }}" data-amount="{{ entry.total|unlocalize }}">
-                                        <a href="{% url 'expenses:group_detail' pk=entry.group_id %}">{{ entry.group__name }}</a>
-                                        <span class="amount">₱{{ entry.total|floatformat:"2g" }}</span>
-                                    </li>
-                                {% endfor %}
-                            </ul>
-                        </div>
-                    {% else %}
-                        <p class="empty">Record an expense to see spending by group.</p>
-                    {% endif %}
-                </section>
+                        </li>
+                    {% endfor %}
+                </ol>
+            {% else %}
+                <p class="empty">No new groups or expenses today.</p>
+            {% endif %}
+        </section>
+
+        <section class="card expenses" id="recent-expenses" tabindex="-1" aria-labelledby="expenses-heading">
+            <div class="card-header">
+                <h2 id="expenses-heading">Recent Expenses</h2>
+                <a class="card-action" href="{% url 'expenses:group_list' %}">Browse groups <span aria-hidden="true">↗</span></a>
             </div>
-            {% block admin_tools %}{% endblock %}
-        </main>
+            {% if recent_expenses %}
+                <div class="table-scroll" role="region" aria-labelledby="expenses-heading" tabindex="0">
+                    <table>
+                        <thead><tr><th scope="col">Expense</th><th scope="col">Group</th><th scope="col">Paid by</th><th scope="col">Amount</th></tr></thead>
+                        <tbody>
+                            {% for expense in recent_expenses %}
+                                <tr>
+                                    <td><a class="expense-link" href="{% url 'expenses:expense_list' group_pk=expense.group_id %}"><span class="record-icon" aria-hidden="true">₱</span><span>{{ expense.title }}</span></a></td>
+                                    <td><span class="group-chip">{{ expense.group.name }}</span></td>
+                                    <td>{{ expense.paid_by.get_full_name|default:expense.paid_by.username }}</td>
+                                    <td class="amount">₱{{ expense.amount|floatformat:"2g" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="empty">No expenses have been recorded in your groups.</p>
+            {% endif %}
+        </section>
+
+        <section class="card balances" aria-labelledby="balances-heading">
+            <div class="card-header">
+                <h2 id="balances-heading">Balances Snapshot</h2>
+                <span class="card-icon" aria-hidden="true">⇄</span>
+            </div>
+            <p>Consolidated balances are in development.</p>
+            <span class="status">Coming soon</span>
+            <div class="balance-art" aria-hidden="true"></div>
+        </section>
+
+        <section class="card groups" aria-labelledby="groups-heading">
+            <div class="card-header">
+                <h2 id="groups-heading">My Groups</h2>
+                <a class="card-action" href="{% url 'expenses:group_create' %}">New group <span aria-hidden="true">+</span></a>
+            </div>
+            {% if recent_groups %}
+                <ul class="records">
+                    {% for group in recent_groups %}
+                        <li>
+                            <span class="group-initial" aria-hidden="true">{{ group.name|first|upper }}</span>
+                            <div><a href="{% url 'expenses:group_detail' pk=group.pk %}">{{ group.name }}</a><span>{{ group.member_count }} member{{ group.member_count|pluralize }} · <strong class="amount">₱{{ group.expense_total|floatformat:"2g" }} total</strong></span></div>
+                        </li>
+                    {% endfor %}
+                </ul>
+                <a href="{% url 'expenses:group_list' %}">View all groups</a>
+            {% else %}
+                <p class="empty">Groups you create or join will appear here.</p>
+            {% endif %}
+        </section>
+
+        <section class="card trends" aria-labelledby="trends-heading">
+            <h2 id="trends-heading">Spending Trends</h2>
+            {% if trends %}
+                <p class="chart-caption">Recorded spending by month</p>
+                <div class="line-plot" aria-hidden="true" hidden></div>
+                <ul class="trend-values" aria-label="Recorded spending by month">
+                    {% for entry in trends %}
+                        <li data-month="{{ entry.month|date:'Y-m' }}" data-amount="{{ entry.total|unlocalize }}">
+                            <time datetime="{{ entry.month|date:'Y-m' }}">{{ entry.month|date:"M Y" }}</time>
+                            <strong class="amount">₱{{ entry.total|floatformat:"2g" }}</strong>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="empty">Record an expense to see monthly spending here.</p>
+            {% endif %}
+        </section>
+
+        <section class="card composition" aria-labelledby="composition-heading">
+            <h2 id="composition-heading">Spending by Group</h2>
+            {% if composition %}
+                <p class="chart-caption">All-time spending in the top five groups shown</p>
+                <div class="composition-body">
+                    <div class="donut" hidden>
+                        <div class="donut-center"><strong class="amount"></strong><span>Total for shown groups</span></div>
+                    </div>
+                    <ul class="composition-legend" aria-label="Group spending and shares">
+                        {% for entry in composition %}
+                            <li class="series-{{ forloop.counter }}" data-amount="{{ entry.total|unlocalize }}">
+                                <a href="{% url 'expenses:group_detail' pk=entry.group_id %}">{{ entry.group__name }}</a>
+                                <span class="amount">₱{{ entry.total|floatformat:"2g" }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% else %}
+                <p class="empty">Record an expense to see spending by group.</p>
+            {% endif %}
+        </section>
     </div>
-</body>
-</html>
+    {% block admin_tools %}{% endblock %}
+{% endblock %}
