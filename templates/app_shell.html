@@ -1,0 +1,61 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Application{% endblock %} · Splitly</title>
+    <script src="{% static 'shared/theme.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'shared/app-shell.css' %}">
+    {% block page_styles %}{% endblock %}
+    {% block page_scripts %}{% endblock %}
+</head>
+<body>
+    <a class="skip-link" href="#main">{% block skip_text %}Skip to main content{% endblock %}</a>
+    <div class="dashboard-shell">
+        <header class="topbar">
+            <div class="nav-layout">
+                <a class="brand" href="{% url 'dashboard' %}">
+                    <span class="brand-mark" aria-hidden="true"></span> Splitly
+                </a>
+                <nav aria-label="Main navigation">
+                    <a href="{% url 'dashboard' %}"{% block dashboard_current %}{% endblock %}>Dashboard</a>
+                    <a href="{% url 'expenses:group_list' %}"{% block groups_current %}{% endblock %}>Groups</a>
+                    <a href="{% block expenses_url %}{% if request.user.is_superuser %}{% url 'admin_dashboard' %}{% else %}{% url 'member_dashboard' %}{% endif %}#recent-expenses{% endblock %}">Expenses</a>
+                    <span aria-disabled="true">Balances <small>Soon</small></span>
+                    <span aria-disabled="true">Settlements <small>Soon</small></span>
+                    {% if request.user.is_superuser %}
+                        <a href="{% url 'admin:index' %}">Django Admin</a>
+                    {% endif %}
+                </nav>
+                <div class="account">
+                    <label class="theme-control" hidden>
+                        <span class="visually-hidden">Color theme</span>
+                        <select id="dashboard-theme">
+                            <option value="system">System theme</option>
+                            <option value="light">Light theme</option>
+                            <option value="dark">Dark theme</option>
+                        </select>
+                    </label>
+                    <a class="profile" href="{% url 'profile' %}" aria-label="Profile and settings">
+                        <span class="avatar" aria-hidden="true">{{ request.user.username|first|upper }}</span>
+                        <span>Profile</span>
+                    </a>
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit">Log out</button>
+                    </form>
+                </div>
+            </div>
+        </header>
+        <main class="{% block main_class %}{% endblock %}" id="main">
+            {% block messages %}
+            {% for message in messages %}
+                <p class="notice" role="status">{{ message }}</p>
+            {% endfor %}
+            {% endblock %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>
