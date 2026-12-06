@@ -1,0 +1,27 @@
+{% extends "app_shell.html" %}
+{% load static %}
+
+{% block page_styles %}<link rel="stylesheet" href="{% static 'expenses/expenses.css' %}">{% endblock %}
+{% block main_class %}expenses-page{% endblock %}
+{% block expenses_current %} aria-current="page"{% endblock %}
+{% block expenses_url %}{% url 'expenses:expense_list' group.pk %}{% endblock %}
+
+{% block messages %}
+    {% for message in messages %}
+        <p class="notice {{ message.tags }}" role="status">{{ message }}</p>
+    {% endfor %}
+{% endblock %}
+
+{% block content %}
+    <nav class="expense-breadcrumb" aria-label="Breadcrumb">
+        <a href="{% url 'dashboard' %}">Dashboard</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'expenses:group_list' %}">My Groups</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'expenses:group_detail' group.pk %}">{{ group.name }}</a>
+        <span aria-hidden="true">/</span>
+        {% block expense_breadcrumb %}<span aria-current="page">Expenses</span>{% endblock %}
+    </nav>
+
+    {% block expense_content %}{% endblock %}
+{% endblock %}
