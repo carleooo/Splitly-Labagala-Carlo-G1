@@ -3,7 +3,6 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
-from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -13,7 +12,7 @@ from .forms import (
     AddGroupMemberForm,
 )
 from .models import Expense, ExpenseGroup, GroupMembership
-from .services import split_expense_equally
+from .services import split_expense_equally, visible_groups
 
 
 User = get_user_model()
@@ -26,11 +25,7 @@ User = get_user_model()
 @login_required
 def group_list(request):
     groups = (
-        ExpenseGroup.objects.filter(
-            Q(created_by=request.user)
-            | Q(memberships__user=request.user)
-        )
-        .distinct()
+        visible_groups(request.user)
         .select_related("created_by")
         .order_by("-created_at")
     )
@@ -93,10 +88,7 @@ def group_create(request):
 @login_required
 def group_detail(request, pk):
     group = get_object_or_404(
-        ExpenseGroup.objects.filter(
-            Q(created_by=request.user)
-            | Q(memberships__user=request.user)
-        ).distinct(),
+        visible_groups(request.user),
         pk=pk,
     )
 
@@ -252,10 +244,7 @@ def accessible_group(user, pk):
     Inaccessible and nonexistent groups return 404.
     """
     return get_object_or_404(
-        ExpenseGroup.objects.filter(
-            Q(created_by=user)
-            | Q(memberships__user=user)
-        ).distinct(),
+        visible_groups(user),
         pk=pk,
     )
 
