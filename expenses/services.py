@@ -2,8 +2,15 @@
 from decimal import Decimal
 
 from django.db import transaction
+from django.db.models import Q
 
-from .models import ExpenseShare, GroupMembership
+from .models import ExpenseGroup, ExpenseShare, GroupMembership
+
+
+def visible_groups(user):
+    return ExpenseGroup.objects.filter(
+        Q(created_by=user) | Q(memberships__user=user)
+    ).distinct()
 
 
 @transaction.atomic
