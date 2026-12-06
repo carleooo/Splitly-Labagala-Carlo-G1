@@ -181,6 +181,23 @@ Django recognizes HTTPS forwarded by Render's TLS proxy and uses secure session 
 9. Save the expense to calculate the equal shares.
 10. View, edit, or delete expenses as permitted.
 
+## Demonstration dataset
+
+The demo command previews or creates 10 fictional accounts, six groups, 33 memberships, 60 Philippine-peso expenses, and 330 stored shares. It uses the database selected by Splitly’s normal environment configuration. Confirm the target environment before applying.
+
+```powershell
+python manage.py seed_demo --dry-run
+python manage.py seed_demo --apply
+```
+
+Preview is also the default. For a reproducible presentation date, pass `--as-of YYYY-MM-DD` to both commands. The default anchor is today on first creation. Reruns without an explicit date retain the stored anchor.
+
+- For local evaluation, set `DJANGO_ENV=local` and `DJANGO_USE_SQLITE=1`, then run `python manage.py migrate` before previewing and applying.
+- For hosted PostgreSQL, run the same command in an explicitly configured PostgreSQL environment after checking the target and migration status. Preview first and apply only when authorized to add demo records to that database. Deployment builds do not run this command.
+- Before the first apply, supply distinct strong passwords in the process variables `SPLITLY_DEMO_MEMBER_PASSWORD` and `SPLITLY_DEMO_ADMIN_PASSWORD`. Inject them privately through your shell or secret manager. The command uses Django’s password validators and does not print passwords. Administrator credentials are available separately for private sharing with the professor.
+- Sign in as `splitly_demo_member` to see all six groups, recent spending, and stored shares. Sign in separately as `splitly_demo_admin` to verify the Administrator Dashboard. The eight supporting Member accounts, `splitly_demo_member02` through `splitly_demo_member09`, have unusable passwords and represent fictional participants.
+- An intact dataset can be rerun without duplicates or password changes. If the command reports a collision, verify the reserved identifiers and target database. It leaves existing rows untouched and does not repair or reset a partial dataset.
+
 ## Access Control
 
 - Only authenticated users can access group and expense pages.
