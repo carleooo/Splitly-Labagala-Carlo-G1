@@ -1,10 +1,15 @@
+from importlib.util import module_from_spec, spec_from_file_location
+import os
 from pathlib import Path
 from socket import socket
+from unittest.mock import patch
 
 from django.core.exceptions import ImproperlyConfigured
 from django.db import OperationalError
 from django.db.utils import ConnectionHandler
-from django.test import SimpleTestCase
+from django.http import HttpResponse
+from django.middleware.security import SecurityMiddleware
+from django.test import RequestFactory, SimpleTestCase, override_settings
 
 from .environment import database_settings, environment_mode, security_settings
 
@@ -162,3 +167,100 @@ class EnvironmentConfigurationTests(SimpleTestCase):
             security_settings({**self.production, "DEBUG": "maybe"}, {}, True)
         with self.assertRaises(ImproperlyConfigured):
             self.database({"DJANGO_USE_SQLITE": "maybe"})
+
+
+class RenderConfigurationTests(SimpleTestCase):
+    host = "splitly-fixture.onrender.com"
+    origin = "https://splitly-fixture.onrender.com"
+    postgres = EnvironmentConfigurationTests.postgres
+    render = {"RENDER": "true", "RENDER_EXTERNAL_HOSTNAME": host, "RENDER_EXTERNAL_URL": origin}
+
+    def load_settings(self, overrides):
+        process = {"DJANGO_SECRET_KEY": "fixture-key-for-render-settings-only", **overrides}
+        specification = spec_from_file_location(
+            "splitly._fixture_settings", Path(__file__).with_name("settings.py")
+        )
+        module = module_from_spec(specification)
+        with patch.dict(os.environ, process, clear=True), patch("dotenv.dotenv_values", return_value={}):
+            specification.loader.exec_module(module)
+        return module
+
+    def test_render_derives_host_and_origin(self):
+        for endpoint in ({}, {"RENDER_EXTERNAL_HOSTNAME": ""}, {"RENDER_EXTERNAL_URL": ""}):
+            with self.subTest(endpoint=endpoint):
+                config = self.load_settings(self.render | self.postgres | endpoint | {"DJANGO_ENV": "local"})
+                self.assertEqual(config.DJANGO_ENV, "production")
+                self.assertEqual(config.ALLOWED_HOSTS, [self.host])
+                self.assertEqual(config.CSRF_TRUSTED_ORIGINS, [self.origin])
+
+    def test_render_preserves_explicit_entries_and_avoids_duplicates(self):
+        config = self.load_settings(self.render | self.postgres | {
+            "ALLOWED_HOSTS": f"custom.example.test,{self.host}",
+            "CSRF_TRUSTED_ORIGINS": f"https://custom.example.test,{self.origin}",
+        })
+        self.assertEqual(config.ALLOWED_HOSTS, ["custom.example.test", self.host])
+        self.assertEqual(config.CSRF_TRUSTED_ORIGINS, ["https://custom.example.test", self.origin])
+
+    def test_render_rejects_unsafe_endpoint_or_explicit_entry(self):
+        for changes in (
+            {"RENDER_EXTERNAL_HOSTNAME": "*"}, {"RENDER_EXTERNAL_HOSTNAME": "localhost"},
+            {"RENDER_EXTERNAL_URL": "http://splitly-fixture.onrender.com"},
+            {"RENDER_EXTERNAL_URL": f"{self.origin}/login/"},
+            {"RENDER_EXTERNAL_URL": f"{self.origin}:8443"},
+            {"RENDER_EXTERNAL_URL": "https://other.onrender.com"},
+            {"ALLOWED_HOSTS": "*"}, {"CSRF_TRUSTED_ORIGINS": "https://*.example.test"},
+        ):
+            with self.subTest(changes=changes), self.assertRaises(ImproperlyConfigured):
+                self.load_settings(self.render | self.postgres | changes)
+
+    def test_render_retains_production_safety_requirements(self):
+        for changes in (
+            {"DEBUG": "True"}, {"DJANGO_USE_SQLITE": "1"}, {"DJANGO_SECRET_KEY": " "},
+            {"DB_PASSWORD": ""}, {"DB_SSLMODE": "disable"},
+        ):
+            with self.subTest(changes=changes), self.assertRaises(ImproperlyConfigured):
+                self.load_settings(self.render | self.postgres | changes)
+        with self.assertRaises(ImproperlyConfigured):
+            self.load_settings(self.render)
+
+    def test_production_enables_secure_cookies_and_static_storage(self):
+        config = self.load_settings(self.render | self.postgres)
+        self.assertTrue(config.SESSION_COOKIE_SECURE)
+        self.assertTrue(config.CSRF_COOKIE_SECURE)
+        self.assertEqual(config.MIDDLEWARE[:2], [
+            "django.middleware.security.SecurityMiddleware",
+            "whitenoise.middleware.WhiteNoiseMiddleware",
+        ])
+        self.assertEqual(
+            config.STORAGES["staticfiles"]["BACKEND"],
+            "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        )
+
+    def test_render_proxied_https_does_not_redirect_again(self):
+        config = self.load_settings(self.render | self.postgres)
+        with override_settings(
+            ALLOWED_HOSTS=config.ALLOWED_HOSTS,
+            SECURE_PROXY_SSL_HEADER=config.SECURE_PROXY_SSL_HEADER,
+            SECURE_SSL_REDIRECT=config.SECURE_SSL_REDIRECT,
+            SECURE_HSTS_SECONDS=config.SECURE_HSTS_SECONDS,
+        ):
+            factory = RequestFactory()
+            middleware = SecurityMiddleware(lambda _request: HttpResponse("OK"))
+            redirected = middleware(factory.get("/login/", HTTP_HOST=self.host))
+            self.assertEqual(redirected.status_code, 301)
+            self.assertEqual(redirected["Location"], f"{self.origin}/login/")
+            secure = middleware(factory.get("/login/", HTTP_HOST=self.host, HTTP_X_FORWARDED_PROTO="https"))
+            self.assertEqual(secure.status_code, 200)
+            self.assertEqual(secure["Strict-Transport-Security"], "max-age=300")
+
+    def test_local_http_and_non_render_proxy_defaults_remain_safe(self):
+        local = self.load_settings({"DJANGO_USE_SQLITE": "1"})
+        self.assertEqual(local.DATABASES["default"]["ENGINE"], "django.db.backends.sqlite3")
+        self.assertFalse(hasattr(local, "SECURE_PROXY_SSL_HEADER"))
+        self.assertFalse(hasattr(local, "SECURE_SSL_REDIRECT"))
+        self.assertFalse(hasattr(local, "STORAGES"))
+        production = self.load_settings(self.postgres | {
+            "DJANGO_ENV": "production", "ALLOWED_HOSTS": self.host, "CSRF_TRUSTED_ORIGINS": self.origin,
+        })
+        self.assertTrue(production.SECURE_SSL_REDIRECT)
+        self.assertFalse(hasattr(production, "SECURE_PROXY_SSL_HEADER"))

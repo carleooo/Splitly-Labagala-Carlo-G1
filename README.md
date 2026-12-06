@@ -149,6 +149,25 @@ Visit:
 
 http://127.0.0.1:8000/login/
 
+## Preliminary Render setup
+
+The repo's `render.yaml` defines a free Python web service from `main` using the existing Supabase PostgreSQL database. Apply the Blueprint after the reviewed release has reached `main`.
+
+| Setting | Value |
+| --- | --- |
+| Python | `3.14.10`, pinned in `.python-version` |
+| Build | `bash build.sh` |
+| Start | `gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 2 --timeout 60 splitly.wsgi:application` |
+| Health check | `/login/` |
+
+Set `DJANGO_ENV=production`, `DJANGO_DEBUG=False`, and provide a strong `DJANGO_SECRET_KEY` of at least 50 characters in Render's private environment settings. The Blueprint also prompts for `DATABASE_URL`. A manually configured service can supply `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, and optional `DB_PORT` and `DB_SSLMODE` instead. Hosted PostgreSQL must use TLS. SQLite is permitted only for local development and evaluation using the setup above.
+
+Render supplies `RENDER_EXTERNAL_HOSTNAME` and `RENDER_EXTERNAL_URL`. Splitly adds the deployed hostname and HTTPS origin to Django's configuration. For custom domains, set `DJANGO_ALLOWED_HOSTS` and `DJANGO_CSRF_TRUSTED_ORIGINS` with exact entries. The existing unprefixed aliases also work.
+
+The [free plan lacks a pre-deploy command](https://render.com/docs/deploys#pre-deploy-command). The build installs dependencies, collects compressed manifest static files, then applies reviewed migrations using `python manage.py migrate --noinput`. This applies pending migrations to the configured Supabase database when you deploy. It does not seed accounts or reset data. The production build requires Render's environment marker. Use the normal local setup commands for evaluation.
+
+Django recognizes HTTPS forwarded by Render's TLS proxy and uses secure session and CSRF cookies. HSTS starts at five minutes for the current host. Subdomain coverage and preload are deliberately disabled. Splitly has no email delivery workflow, so production uses Django's dummy mail backend and silences only deployment check `mail.E001`.
+
 ## Using the Core Feature
 
 1. Register or log in.

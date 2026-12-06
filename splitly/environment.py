@@ -37,13 +37,17 @@ def boolean(value, name):
     raise ImproperlyConfigured(f"{name} must be a boolean (true or false).")
 
 
+def running_on_render(process):
+    # Render sets these in the hosting process, not through a project .env.
+    return process.get("RENDER", "").strip().lower() == "true" or bool(process.get("RENDER_SERVICE_ID"))
+
+
 def environment_mode(process, file):
     mode = setting(process, file, "DJANGO_ENV", default="local").strip().lower()
     if mode not in {"local", "production"}:
         raise ImproperlyConfigured("DJANGO_ENV must be local or production.")
 
-    # Only the hosting process, not a development file, can identify Render.
-    if process.get("RENDER", "").strip().lower() == "true" or process.get("RENDER_SERVICE_ID"):
+    if running_on_render(process):
         return "production"
     return mode
 
@@ -96,6 +100,24 @@ def trusted_https_origin(value):
         return False
 
 
+def render_endpoint(process):
+    host = process.get("RENDER_EXTERNAL_HOSTNAME", "").strip().lower()
+    url = process.get("RENDER_EXTERNAL_URL", "").strip()
+    if host and not exact_web_host(host):
+        raise ImproperlyConfigured("RENDER_EXTERNAL_HOSTNAME must be an exact public hostname.")
+    if url:
+        if not trusted_https_origin(url):
+            raise ImproperlyConfigured("RENDER_EXTERNAL_URL must be an exact HTTPS origin.")
+        endpoint = urlsplit(url)
+        if endpoint.port is not None:
+            raise ImproperlyConfigured("RENDER_EXTERNAL_URL must use the default HTTPS port.")
+        url_host = endpoint.netloc.lower()
+        if host and host != url_host:
+            raise ImproperlyConfigured("RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_URL must match.")
+        host = url_host
+    return host
+
+
 def security_settings(process, file, production):
     secret = setting(process, file, "DJANGO_SECRET_KEY", "SECRET_KEY")
     if not secret.strip():
@@ -111,6 +133,14 @@ def security_settings(process, file, production):
     if production:
         if debug:
             raise ImproperlyConfigured("DEBUG must be false in production.")
+        if running_on_render(process):
+            render_host = render_endpoint(process)
+            if render_host:
+                if render_host not in hosts:
+                    hosts.append(render_host)
+                render_origin = f"https://{render_host}"
+                if render_origin not in origins:
+                    origins.append(render_origin)
         if not hosts or not all(exact_web_host(host) for host in hosts):
             raise ImproperlyConfigured("Set ALLOWED_HOSTS to exact production hostnames without wildcards.")
         if not origins or not all(trusted_https_origin(origin) for origin in origins):
