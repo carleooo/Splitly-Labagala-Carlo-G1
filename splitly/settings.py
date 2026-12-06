@@ -13,36 +13,25 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 from pathlib import Path
 import os
-from dotenv import load_dotenv
+from dotenv import dotenv_values
+
+from .environment import database_settings, environment_mode, security_settings
 
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(BASE_DIR / ".env")
+_process_environment = dict(os.environ)
+# Keep file values separate from process values across reloads and subprocesses.
+_file_environment = {
+    name: value for name, value in dotenv_values(BASE_DIR / ".env", encoding="utf-8-sig").items()
+    if value is not None
+}
 
-
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
-
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
-
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.getenv("DJANGO_DEBUG", "False").strip().lower() in (
-    "true",
-    "1",
-    "yes",
-    "on",
+DJANGO_ENV = environment_mode(_process_environment, _file_environment)
+_is_production = DJANGO_ENV == "production"
+SECRET_KEY, DEBUG, ALLOWED_HOSTS, CSRF_TRUSTED_ORIGINS = security_settings(
+    _process_environment, _file_environment, _is_production,
 )
-
-ALLOWED_HOSTS = [
-    host.strip()
-    for host in os.getenv(
-        "DJANGO_ALLOWED_HOSTS",
-        "127.0.0.1,localhost",
-    ).split(",")
-    if host.strip()
-]
 
 
 # Application definition
@@ -92,19 +81,9 @@ WSGI_APPLICATION = "splitly.wsgi.application"
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.getenv("DB_NAME"),
-        "USER": os.getenv("DB_USER"),
-        "PASSWORD": os.getenv("DB_PASSWORD"),
-        "HOST": os.getenv("DB_HOST"),
-        "PORT": os.getenv("DB_PORT", "5432"),
-        "OPTIONS": {
-            "sslmode": "require",
-        },
-        "CONN_MAX_AGE": 0,
-    }
+    "default": database_settings(_process_environment, _file_environment, BASE_DIR, _is_production)
 }
+del _process_environment, _file_environment, _is_production
 
 
 # Password validation
