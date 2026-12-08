@@ -195,12 +195,12 @@ Django recognizes HTTPS forwarded by Render's TLS proxy and uses secure session 
 
 ### PD4 test accounts
 
-| Role | Username | Password distribution |
+| Role | Username | Test-only password |
 | --- | --- | --- |
-| Member | `splitly_demo_member` | Available privately for evaluation |
-| Administrator | `splitly_demo_admin` | Available privately for evaluation |
+| Member | `splitly_demo_member` | `PD4-member-4vArF-2ydokBC9Q8rQ7O7l68cx_3` |
+| Administrator | `splitly_demo_admin` | `PD4-admin-7KFnWPZhfY2Ms0QkmM5QbR2CHjNH` |
 
-Both passwords were rotated with approval. The demo administrator retains the Splitly Administrator role with Django staff and superuser privileges removed. Both accounts can update their own passwords and modify demonstration records within their ownership permissions, so the passwords are distributed privately.
+These test-only credentials are for PD4 evaluation on Render. The demo administrator retains the Splitly Administrator role, and both demo accounts lack Django staff and superuser privileges.
 
 The demo command previews or creates 10 fictional accounts, six groups, 33 memberships, 60 Philippine-peso expenses, and 330 stored shares. It uses the database selected by Splitly’s normal environment configuration. Confirm the target environment before applying.
 
@@ -213,7 +213,7 @@ Preview is also the default. For a reproducible presentation date, pass `--as-of
 
 - For local evaluation, set `DJANGO_ENV=local` and `DJANGO_USE_SQLITE=1`, then run `python manage.py migrate` before previewing and applying.
 - For hosted PostgreSQL, run the same command in an explicitly configured PostgreSQL environment after checking the target and migration status. Preview first and apply only when authorized to add demo records to that database. Deployment builds do not run this command.
-- Before the first apply, supply distinct strong passwords in the process variables `SPLITLY_DEMO_MEMBER_PASSWORD` and `SPLITLY_DEMO_ADMIN_PASSWORD`. Inject them privately through your shell or secret manager. The command uses Django’s password validators and does not print passwords. Administrator credentials are available separately for private sharing with the professor.
+- Before the first apply, supply distinct strong passwords in the process variables `SPLITLY_DEMO_MEMBER_PASSWORD` and `SPLITLY_DEMO_ADMIN_PASSWORD`. Inject them privately through your shell or secret manager. The command uses Django’s password validators and does not print passwords.
 - Sign in as `splitly_demo_member` to see all six groups, recent spending, and stored shares. Sign in separately as `splitly_demo_admin` to verify the Administrator Dashboard. The eight supporting Member accounts, `splitly_demo_member02` through `splitly_demo_member09`, have unusable passwords and represent fictional participants.
 - An intact dataset can be rerun without duplicates or password changes. If the command reports a collision, verify the reserved identifiers and target database. It leaves existing rows untouched and does not repair or reset a partial dataset.
 
