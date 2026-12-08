@@ -2,6 +2,8 @@
 
 Splitly is a Django-based expense-sharing application designed to help friends, students, and roommates organize shared expenses.
 
+**Deployment:** [Splitly on Render](https://splitly-4alb.onrender.com/login/). The site root currently displays the custom 404 page.
+
 ## Project Development 2 — Core Feature
 
 The implemented core feature is **Group Expense Tracking and Equal Splitting**.
@@ -149,9 +151,17 @@ Visit:
 
 http://127.0.0.1:8000/login/
 
-## Preliminary Render setup
+## Render deployment
 
-The repo's `render.yaml` defines a free Python web service from `main` using the existing Supabase PostgreSQL database. Apply the Blueprint after the reviewed release has reached `main`.
+The PD4 release reached `main` through [release PR #24](https://github.com/carleooo/Splitly-Labagala-Carlo-G1/pull/24). The repository includes the Render Blueprint and build script for the release. On December 8, 2026, the live login and registration pages and fingerprinted static images responded successfully, HTTP redirected to HTTPS, and the login response included HSTS and a secure CSRF cookie.
+
+The deployment sequence defined in the repository is:
+
+1. Configure the Render Python web service to deploy from `main` using `render.yaml` and supply the private environment settings below.
+2. Run `bash build.sh` on Render. It installs the pinned dependencies, runs `collectstatic --noinput`, and then applies pending migrations with `migrate --noinput`.
+3. Start Gunicorn and use `/login/` for Render's health check.
+
+A read-only check of the hosted PostgreSQL connection configured in the project environment found zero pending migrations. The client connection used TLS with `sslmode=require`, and the PostgreSQL backend reported its connection as unencrypted. The Render dashboard settings and build history were unavailable for direct inspection during this verification.
 
 | Setting | Value |
 | --- | --- |
@@ -182,6 +192,15 @@ Django recognizes HTTPS forwarded by Render's TLS proxy and uses secure session 
 10. View, edit, or delete expenses as permitted.
 
 ## Demonstration dataset
+
+### PD4 test accounts
+
+| Role | Username | Password distribution |
+| --- | --- | --- |
+| Member | `splitly_demo_member` | Available privately for evaluation |
+| Administrator | `splitly_demo_admin` | Available privately for evaluation |
+
+Both passwords were rotated with approval. The demo administrator retains the Splitly Administrator role with Django staff and superuser privileges removed. Both accounts can update their own passwords and modify demonstration records within their ownership permissions, so the passwords are distributed privately.
 
 The demo command previews or creates 10 fictional accounts, six groups, 33 memberships, 60 Philippine-peso expenses, and 330 stored shares. It uses the database selected by Splitly’s normal environment configuration. Confirm the target environment before applying.
 
@@ -239,7 +258,25 @@ To check for pending model changes:
 python manage.py makemigrations --check --dry-run
 ```
 
-### Latest Verified PD3 Test Result
+### Latest Verified PD4 Test Result
+
+On December 8, 2026, the full Django suite passed against an isolated SQLite test database on `deploy/final-documentation`, based on `develop` at `c0c7c58`.
+
+| Command | Verified result |
+| --- | --- |
+| `python manage.py test` | 36 passed in 6.410 seconds |
+| `python manage.py check` | No issues |
+| `python manage.py makemigrations --check --dry-run` | No changes detected |
+| `python manage.py check --deploy` with Render-mode settings | Two warnings for disabled HSTS subdomain coverage and preload. One mail check silenced by settings. |
+| `python manage.py collectstatic --noinput` with Render-mode settings | 142 static files copied and a WhiteNoise manifest generated |
+
+Additional local request checks passed for registration, sign-in and sign-out, role routing, profile edits, password changes, group and expense creation, viewing, editing and deletion, member addition, payer selection, share rounding and recalculation, ownership checks, CSRF protection, and custom 404 and 500 responses. The custom 404 was also verified on Render.
+
+Live checks on Render confirmed that anonymous requests to both role dashboards, the profile, and the group list redirect to sign-in. A login POST without a CSRF token returns HTTP 403.
+
+Both demo accounts signed in on Render, opened their profiles, viewed group details and expense lists across all six demo groups, opened an expense form, and signed out successfully. The stored centavo rounding was visible in the expense list. Live checks confirmed that group membership alone does not permit group editing and that the demo administrator cannot edit a member-owned expense. Both accounts were denied access to Django's staff site, including when submitting its sign-in form. The Member dashboard worked on Render. The deployed version still sends the demo administrator to the Member dashboard and returns HTTP 403 from the Splitly Administrator dashboard. The branch separates Splitly dashboard authorization from Django staff access, and the updated administrator flow passed locally. It requires deployment and a live retest.
+
+### Verified PD3 Test Result
 
 Tests were run on the `develop` branch on November 29, 2026.
 
@@ -294,6 +331,7 @@ Custom error pages require `DJANGO_DEBUG=False` to be displayed by Django's norm
 - `test/core-feature-tests` — PD3 automated tests
 - `hardening/error-pages` — PD3 custom error pages and configuration
 - `feature/complete-ui-redesign` — Integrated Splitly UI redesign
+- `deploy/final-documentation` — PD4 pre-submission documentation
 
 Development follows:
 
@@ -311,5 +349,7 @@ All four Pull Requests have been merged into `develop`.
 ## Project Documentation
 
 Project reports and supporting documentation are stored in the `docs/` directory.
+
+- [Final System Design Document (SDD)](docs/Splitly-Labagala-CarloJose-G1-SDD.pdf)
 
 The PD3 Hardening Report documents validation improvements, security controls, automated tests, evidence screenshots, remaining tasks, known limitations, and GitHub Pull Requests.

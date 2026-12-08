@@ -22,10 +22,10 @@
                 <nav aria-label="Main navigation">
                     <a href="{% url 'dashboard' %}"{% block dashboard_current %}{% endblock %}>Dashboard</a>
                     <a href="{% url 'expenses:group_list' %}"{% block groups_current %}{% endblock %}>Groups</a>
-                    <a href="{% block expenses_url %}{% if request.user.is_superuser %}{% url 'admin_dashboard' %}{% else %}{% url 'member_dashboard' %}{% endif %}#recent-expenses{% endblock %}"{% block expenses_current %}{% endblock %}>Expenses</a>
+                    <a href="{% block expenses_url %}{% if request.user.is_splitly_admin %}{% url 'admin_dashboard' %}{% else %}{% url 'member_dashboard' %}{% endif %}#recent-expenses{% endblock %}"{% block expenses_current %}{% endblock %}>Expenses</a>
                     <span aria-disabled="true">Balances <small>Soon</small></span>
                     <span aria-disabled="true">Settlements <small>Soon</small></span>
-                    {% if request.user.is_superuser %}
+                    {% if request.user.is_superuser and request.user.is_staff %}
                         <a href="{% url 'admin:index' %}">Django Admin</a>
                     {% endif %}
                 </nav>
