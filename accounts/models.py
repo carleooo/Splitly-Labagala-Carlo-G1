@@ -20,5 +20,9 @@ class User(AbstractUser):
         blank=True
     )
 
+    @property
+    def is_splitly_admin(self):
+        return self.role == "admin" or self.is_superuser
+
     def __str__(self):
         return self.username

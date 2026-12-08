@@ -119,7 +119,7 @@ def demo_identity(index):
     return dict(
         username=username, email=demo_email(username), first_name=first_name,
         last_name=last_name, role="admin" if index == 1 else "member",
-        is_staff=index == 1, is_superuser=index == 1, is_active=True,
+        is_staff=False, is_superuser=False, is_active=True,
     )
 
 
@@ -160,8 +160,7 @@ def create_users():
     for index in range(len(USERS)):
         identity = demo_identity(index)
         password = passwords[index] if index < len(passwords) else None
-        method = model.objects.create_superuser if index == 1 else model.objects.create_user
-        users.append(method(password=password, **identity))
+        users.append(model.objects.create_user(password=password, **identity))
     return users
 
 

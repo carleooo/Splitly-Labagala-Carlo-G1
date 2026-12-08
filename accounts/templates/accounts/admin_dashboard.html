@@ -3,6 +3,7 @@
 {% block title %}Administrator Dashboard{% endblock %}
 
 {% block admin_tools %}
+    {% if request.user.is_superuser and request.user.is_staff %}
     <section class="card admin-tools" aria-labelledby="admin-heading">
         <div>
             <h2 id="admin-heading">System Administration</h2>
@@ -11,4 +12,5 @@
         </div>
         <a href="{% url 'admin:index' %}">Open Django Admin</a>
     </section>
+    {% endif %}
 {% endblock %}
