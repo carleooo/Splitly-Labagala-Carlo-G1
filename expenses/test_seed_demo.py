@@ -144,8 +144,16 @@ class SeedDemoTests(TestCase):
         self.assertEqual(self.client.get(reverse("expenses:group_detail", args=[self.ordinary_group.pk])).status_code, 404)
         self.client.logout()
         self.assertTrue(self.client.login(username=admin.username, password=self.passwords["SPLITLY_DEMO_ADMIN_PASSWORD"]))
-        self.assertTrue(admin.is_superuser and admin.is_staff)
+        self.assertFalse(admin.is_superuser)
+        self.assertFalse(admin.is_staff)
+        self.assertEqual(admin.role, "admin")
         self.assertRedirects(self.client.get(reverse("dashboard")), reverse("admin_dashboard"))
+        self.assertNotContains(self.client.get(reverse("admin_dashboard")), "Open Django Admin")
+        self.assertEqual(self.client.get(reverse("member_dashboard")).status_code, 403)
+        self.assertRedirects(
+            self.client.get(reverse("admin:index")),
+            reverse("admin:login") + "?next=/admin/",
+        )
         self.assertEqual(self.client.get(edit).status_code, 404)
 
     def test_every_expense_has_exact_stored_shares_for_its_members(self):

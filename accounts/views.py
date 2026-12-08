@@ -70,7 +70,7 @@ def logout_view(request):
 
 @login_required
 def dashboard_view(request):
-    if request.user.is_superuser:
+    if request.user.is_splitly_admin:
         return redirect("admin_dashboard")
 
     return redirect("member_dashboard")
@@ -78,7 +78,7 @@ def dashboard_view(request):
 
 @login_required
 def admin_dashboard_view(request):
-    if not request.user.is_superuser:
+    if not request.user.is_splitly_admin:
         raise PermissionDenied
 
     return render(
@@ -88,7 +88,7 @@ def admin_dashboard_view(request):
 
 @login_required
 def member_dashboard_view(request):
-    if request.user.is_superuser:
+    if request.user.is_splitly_admin:
         raise PermissionDenied
 
     return render(request, "accounts/dashboard.html", dashboard_context(request.user))
